@@ -52,3 +52,10 @@ def test_polling_needs_no_address() -> None:
     settings = BotSettings(_env_file=None, db_password="x", bot_token="x", bot_mode="polling")
 
     assert settings.webhook_url == ""
+
+
+def test_errors_do_not_reveal_secrets() -> None:
+    with pytest.raises(ValidationError) as error:
+        BotSettings(_env_file=None, db_password="db-secret", bot_token="bot-secret")
+
+    assert "secret" not in str(error.value)

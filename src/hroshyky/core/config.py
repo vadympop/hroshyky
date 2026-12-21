@@ -15,7 +15,8 @@ TELEGRAM_PORTS = (443, 80, 88, 8443)
 class Settings(BaseSettings):
     """Settings every service needs."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Validation errors end up in the log, so they must not quote the secrets.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     db_host: str = "localhost"
     db_port: int = 5432
