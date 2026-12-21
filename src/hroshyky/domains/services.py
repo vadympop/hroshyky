@@ -37,5 +37,7 @@ class Services:
             categories=CategoriesService(categories),
             wallets=WalletsService(wallets, uow),
             invitations=InvitationsService(invitations, uow),
-            transactions=TransactionsService(TransactionsRepository(session), wallets, uow),
+            transactions=TransactionsService(
+                TransactionsRepository(session), wallets, categories, uow
+            ),
         )

@@ -1,13 +1,21 @@
+import datetime
 from decimal import Decimal
 
 import pytest
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from hroshyky.domains.categories.enums import DefaultCategory
+from hroshyky.domains.categories.exceptions import CategoryNotFoundError
+from hroshyky.domains.categories.models import Category
 from hroshyky.domains.services import Services
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.exceptions import (
+    DifferentCurrencyError,
     InvalidAmountError,
+    InvalidDateError,
     InvalidNoteError,
     SameWalletError,
+    SplitAmountError,
     TransactionNotFoundError,
 )
 from hroshyky.domains.transactions.service import today
@@ -96,6 +104,105 @@ async def test_adjusting_sets_the_balance(services: Services, user: User, counte
     assert adjustment.type is TransactionType.ADJUSTMENT
     assert await balance(services, wallet) == Decimal(counted)
     assert await services.transactions.adjust_balance(user.id, wallet.id, Decimal(counted)) is None
+
+
+async def category(services: Services, user: User, code: DefaultCategory) -> Category:
+    tree = await services.categories.get_tree(user.id)
+    return next(c for parent, children in tree for c in (parent, *children) if c.code is code)
+
+
+async def test_a_note_brings_back_its_last_category(services: Services, user: User) -> None:
+    wallet = await add_wallet(services, user)
+    add = services.transactions.add_expense
+    eating_out = await category(services, user, DefaultCategory.EATING_OUT)
+    first = await add(user.id, wallet.id, Decimal(1), "Обід")
+    assert first.category is None
+
+    await services.transactions.set_category(user.id, first.id, eating_out.id)
+
+    assert (await add(user.id, wallet.id, Decimal(2), "обід")).category is eating_out
+    assert (await add(user.id, wallet.id, Decimal(3), "інше")).category is None
+    assert (await add(user.id, wallet.id, Decimal(4))).category is None
+
+
+async def test_category_of_another_user_is_refused(services: Services, user: User) -> None:
+    wallet = await add_wallet(services, user)
+    expense = await services.transactions.add_expense(user.id, wallet.id, Decimal(1))
+    foreign = await category(services, await register(services, 2), DefaultCategory.FRUIT)
+
+    with pytest.raises(CategoryNotFoundError):
+        await services.transactions.set_category(user.id, expense.id, foreign.id)
+
+
+async def test_date_and_note_can_be_changed(services: Services, user: User) -> None:
+    wallet = await add_wallet(services, user)
+    expense = await services.transactions.add_expense(user.id, wallet.id, Decimal(1), "lunch")
+    yesterday = today() - datetime.timedelta(days=1)
+
+    await services.transactions.set_date(user.id, expense.id, yesterday)
+    await services.transactions.set_note(user.id, expense.id, " ")
+
+    assert (expense.date, expense.note) == (yesterday, None)
+    for bad in (today() + datetime.timedelta(days=1), datetime.date(1999, 12, 31)):
+        with pytest.raises(InvalidDateError):
+            await services.transactions.set_date(user.id, expense.id, bad)
+
+
+async def test_split_and_what_can_be_changed_after_it(
+    session_factory: async_sessionmaker[AsyncSession], services: Services, user: User
+) -> None:
+    card = await add_wallet(services, user)
+    cash = await add_wallet(services, user, "Cash")
+    vouchers = await add_wallet(services, user, "Vouchers")
+    expense = await services.transactions.add_expense(user.id, card.id, Decimal(30))
+
+    await services.transactions.split(user.id, expense.id, cash.id, Decimal(12))
+    await services.transactions.split(user.id, expense.id, vouchers.id, Decimal(8))
+
+    assert expense.total == 30
+    assert await services.wallets.balances(user.id) == {card.id: 90, cash.id: 88, vouchers.id: 92}
+
+    # The first wallet takes the difference.
+    await services.transactions.set_amount(user.id, expense.id, Decimal(25))
+    assert await services.wallets.balances(user.id) == {card.id: 95, cash.id: 88, vouchers.id: 92}
+    with pytest.raises(SplitAmountError):
+        await services.transactions.set_amount(user.id, expense.id, Decimal(20))
+
+    # One wallet pays for everything again, and the other parts are gone from the database too.
+    await services.transactions.set_wallet(user.id, expense.id, cash.id)
+    assert await services.wallets.balances(user.id) == {card.id: 100, cash.id: 75, vouchers.id: 100}
+    async with session_factory() as session:
+        saved = await Services.from_session(session).transactions.get(user.id, expense.id)
+        assert [(e.wallet.name, e.amount) for e in saved.entries] == [("Cash", Decimal(-25))]
+
+
+async def test_split_that_makes_no_sense(services: Services, user: User) -> None:
+    card = await add_wallet(services, user)
+    cash = await add_wallet(services, user, "Cash")
+    mono = await add_wallet(services, user, "Mono", currency=Currency.UAH)
+    expense = await services.transactions.add_expense(user.id, card.id, Decimal(30))
+    split = services.transactions.split
+
+    with pytest.raises(SameWalletError):
+        await split(user.id, expense.id, card.id, Decimal(1))
+    with pytest.raises(DifferentCurrencyError):
+        await split(user.id, expense.id, mono.id, Decimal(1))
+    with pytest.raises(SplitAmountError):
+        await split(user.id, expense.id, cash.id, Decimal(30))
+    assert await balance(services, card) == 70
+
+
+async def test_income_keeps_its_sign(services: Services, user: User) -> None:
+    card = await add_wallet(services, user)
+    cash = await add_wallet(services, user, "Cash")
+    income = await services.transactions.add_income(user.id, card.id, Decimal(30))
+
+    await services.transactions.set_amount(user.id, income.id, Decimal(50))
+    await services.transactions.set_wallet(user.id, income.id, cash.id)
+
+    assert await services.wallets.balances(user.id) == {card.id: 100, cash.id: 150}
+    with pytest.raises(TransactionNotFoundError):
+        await services.transactions.split(user.id, income.id, card.id, Decimal(1))
 
 
 async def test_deleting_gives_the_money_back(services: Services, user: User) -> None:

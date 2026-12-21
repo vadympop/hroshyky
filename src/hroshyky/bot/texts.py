@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from hroshyky.core.exceptions import DomainError
 from hroshyky.domains.categories.enums import DefaultCategory as C
+from hroshyky.domains.categories.exceptions import CategoryNotFoundError
 from hroshyky.domains.invitations.exceptions import (
     InvalidInvitationError,
     InvitationNotFoundError,
@@ -12,10 +13,12 @@ from hroshyky.domains.invitations.exceptions import (
 )
 from hroshyky.domains.invitations.service import LIFETIME
 from hroshyky.domains.transactions.exceptions import (
+    DifferentCurrencyError,
     InvalidAmountError,
     InvalidDateError,
     InvalidNoteError,
     SameWalletError,
+    SplitAmountError,
     TransactionNotFoundError,
 )
 from hroshyky.domains.transactions.models import NOTE_MAX_LENGTH
@@ -177,7 +180,10 @@ UK = Texts(
         TransactionNotFoundError: "Такого запису вже немає.",
         InvalidAmountError: "Сума має бути більшою за нуль.",
         SameWalletError: "Оберіть інший гаманець: цей уже використано.",
-        InvalidDateError: "Дата не може бути в майбутньому.",
+        DifferentCurrencyError: "Розділити витрату можна лише між гаманцями в одній валюті.",
+        SplitAmountError: "Інші гаманці мають платити менше, ніж уся сума витрати.",
+        CategoryNotFoundError: "Такої категорії немає.",
+        InvalidDateError: "Дата не може бути в майбутньому чи раніше 2000 року.",
         InvalidNoteError: f"Нотатка має містити не більше {NOTE_MAX_LENGTH} символів.",
     },
     commands={
@@ -274,7 +280,10 @@ EN = Texts(
         TransactionNotFoundError: "This record no longer exists.",
         InvalidAmountError: "The amount must be more than zero.",
         SameWalletError: "Choose another wallet: this one is already used.",
-        InvalidDateError: "The date cannot be in the future.",
+        DifferentCurrencyError: "An expense can only be split between wallets in one currency.",
+        SplitAmountError: "The other wallets must pay less than the whole expense.",
+        CategoryNotFoundError: "There is no such category.",
+        InvalidDateError: "The date cannot be in the future or before the year 2000.",
         InvalidNoteError: f"A note can have at most {NOTE_MAX_LENGTH} characters.",
     },
     commands={
