@@ -1,4 +1,5 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from decimal import Decimal
 from enum import StrEnum
 
 from aiogram.filters.callback_data import CallbackData
@@ -45,18 +46,22 @@ class ZeroBalance(CallbackData, prefix="zero_balance"):
     pass
 
 
-def _add_wallets(builder: InlineKeyboardBuilder, wallets: Sequence[Wallet]) -> None:
+def _add_wallets(
+    builder: InlineKeyboardBuilder, wallets: Sequence[Wallet], balances: Mapping[int, Decimal]
+) -> None:
     for wallet in wallets:
-        balance = format_money(wallet.opening_balance, wallet.currency)
+        balance = format_money(balances[wallet.id], wallet.currency)
         builder.button(
             text=f"{wallet_title(wallet)}: {balance}",
             callback_data=WalletButton(action=WalletAction.VIEW, wallet_id=wallet.id),
         )
 
 
-def active_wallets(wallets: Sequence[Wallet], archived: int, t: Texts) -> InlineKeyboardMarkup:
+def active_wallets(
+    wallets: Sequence[Wallet], balances: Mapping[int, Decimal], archived: int, t: Texts
+) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
-    _add_wallets(builder, wallets)
+    _add_wallets(builder, wallets, balances)
     builder.button(text=t.add_wallet, callback_data=OpenScreen(screen=WalletsScreen.ADD))
     if archived:
         builder.button(
@@ -66,9 +71,11 @@ def active_wallets(wallets: Sequence[Wallet], archived: int, t: Texts) -> Inline
     return InlineKeyboardMarkup(inline_keyboard=builder.adjust(1).export())
 
 
-def archived_wallets(wallets: Sequence[Wallet], t: Texts) -> InlineKeyboardMarkup:
+def archived_wallets(
+    wallets: Sequence[Wallet], balances: Mapping[int, Decimal], t: Texts
+) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
-    _add_wallets(builder, wallets)
+    _add_wallets(builder, wallets, balances)
     builder.button(text=t.back, callback_data=OpenScreen(screen=WalletsScreen.ACTIVE))
     return InlineKeyboardMarkup(inline_keyboard=builder.adjust(1).export())
 

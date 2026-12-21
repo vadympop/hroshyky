@@ -42,7 +42,8 @@ def wallet_title(wallet: Wallet) -> str:
     return f"{WALLET_ICONS[wallet.type]} {wallet.name}"
 
 
-def wallet_details(wallet: Wallet, t: Texts) -> str:
-    balance = format_money(wallet.opening_balance, wallet.currency)
-    details = t.wallet_details.format(wallet=wallet_title(wallet), balance=balance)
+def wallet_details(wallet: Wallet, balance: Decimal, t: Texts) -> str:
+    details = t.wallet_details.format(
+        wallet=wallet_title(wallet), balance=format_money(balance, wallet.currency)
+    )
     return f"{details}\n{t.archived_mark}" if wallet.is_archived else details

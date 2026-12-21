@@ -16,6 +16,7 @@ from hroshyky.bot.texts import Texts
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.models import User
 from hroshyky.domains.wallets.enums import Currency, WalletType
+from hroshyky.domains.wallets.models import Wallet
 
 
 class NewWallet(StatesGroup):
@@ -60,14 +61,17 @@ async def show_active(
     await show(
         event,
         t.wallets if wallets else t.no_wallets,
-        keyboards.active_wallets(wallets, len(archived), t),
+        keyboards.active_wallets(
+            wallets, await services.wallets.balances(user.id), len(archived), t
+        ),
     )
 
 
 async def show_archived(callback: CallbackQuery, services: Services, user: User, t: Texts) -> None:
     wallets = await services.wallets.list_archived(user.id)
     text = t.archived_title if wallets else t.no_archived
-    await show(callback, text, keyboards.archived_wallets(wallets, t))
+    balances = await services.wallets.balances(user.id)
+    await show(callback, text, keyboards.archived_wallets(wallets, balances, t))
 
 
 async def show_wallet(
@@ -78,7 +82,7 @@ async def show_wallet(
     t: Texts,
 ) -> None:
     wallet = await services.wallets.get(user.id, callback_data.wallet_id)
-    await show(callback, wallet_details(wallet, t), keyboards.wallet(wallet, t))
+    await show_details(callback, wallet, services, t)
 
 
 async def archive(
@@ -89,7 +93,7 @@ async def archive(
     t: Texts,
 ) -> None:
     wallet = await services.wallets.archive(user.id, callback_data.wallet_id)
-    await show(callback, wallet_details(wallet, t), keyboards.wallet(wallet, t))
+    await show_details(callback, wallet, services, t)
 
 
 async def restore(
@@ -100,7 +104,7 @@ async def restore(
     t: Texts,
 ) -> None:
     wallet = await services.wallets.restore(user.id, callback_data.wallet_id)
-    await show(callback, wallet_details(wallet, t), keyboards.wallet(wallet, t))
+    await show_details(callback, wallet, services, t)
 
 
 async def start_adding(callback: CallbackQuery, state: FSMContext, t: Texts) -> None:
@@ -168,6 +172,12 @@ async def create_wallet(
         currency=Currency(data["currency"]),
         opening_balance=opening_balance,
     )
-    await show(
-        event, f"{t.wallet_created}\n\n{wallet_details(wallet, t)}", keyboards.wallet(wallet, t)
-    )
+    await show_details(event, wallet, services, t, t.wallet_created)
+
+
+async def show_details(
+    event: Message | CallbackQuery, wallet: Wallet, services: Services, t: Texts, title: str = ""
+) -> None:
+    balances = await services.wallets.balances(wallet.user_id)
+    details = wallet_details(wallet, balances[wallet.id], t)
+    await show(event, f"{title}\n\n{details}".lstrip(), keyboards.wallet(wallet, t))

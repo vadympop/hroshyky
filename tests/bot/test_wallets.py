@@ -1,4 +1,5 @@
 import asyncio
+from decimal import Decimal
 
 import pytest
 from aiogram import Dispatcher
@@ -44,6 +45,19 @@ async def test_new_user_creates_a_wallet_and_sees_its_balance(
     assert user is not None
     [wallet] = await services.wallets.list_active(user.id)
     assert (wallet.type, wallet.currency) == (WalletType.CASH, Currency.UAH)
+
+
+async def test_balance_includes_transactions(chat: Chat, services: Services) -> None:
+    await add_wallet(chat, "Mono", "100")
+    user = await services.users.get_by_telegram_id(7)
+    assert user is not None
+    [wallet] = await services.wallets.list_active(user.id)
+    await services.transactions.add_expense(user.id, wallet.id, Decimal("12.50"))
+
+    await chat.send("/wallets")
+    assert plain(chat.labels[0]) == "💳 Mono: 87,50 €"
+    [details] = await chat.tap("💳 Mono")
+    assert plain(details) == "💳 Mono\n\nBalance: 87,50 €"
 
 
 async def test_wallet_can_start_from_zero(chat: Chat) -> None:
