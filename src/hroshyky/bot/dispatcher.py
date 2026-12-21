@@ -1,4 +1,7 @@
+import logging
+
 from aiogram import Bot, Dispatcher
+from aiogram.exceptions import TelegramAPIError
 from aiogram.fsm.storage.memory import SimpleEventIsolation
 from aiogram.types import BotCommand
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -7,6 +10,8 @@ from hroshyky.bot.handlers import create_router
 from hroshyky.bot.middlewares.context import ContextMiddleware
 from hroshyky.bot.middlewares.errors import ErrorsMiddleware
 from hroshyky.bot.texts import EN, UK, Texts
+
+logger = logging.getLogger(__name__)
 
 
 def create_dispatcher(
@@ -24,8 +29,12 @@ def create_dispatcher(
 
 
 async def set_commands(bot: Bot) -> None:
-    await bot.set_my_commands(_commands(EN))
-    await bot.set_my_commands(_commands(UK), language_code="uk")
+    try:
+        await bot.set_my_commands(_commands(EN))
+        await bot.set_my_commands(_commands(UK), language_code="uk")
+    except TelegramAPIError as error:
+        # The command list is only a hint in the chat, not a reason to stay offline.
+        logger.warning("Could not set the command list: %s", error)
 
 
 def _commands(t: Texts) -> list[BotCommand]:
