@@ -1,0 +1,59 @@
+[project]
+name = "hroshyky"
+version = "0.1.0"
+description = "Personal expense tracker with receipt scanning"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "aiogram>=3.34,<4",
+    "alembic>=1.20,<2",
+    "asyncpg>=0.32,<0.33",
+    "fastapi>=0.168,<0.169",
+    "pydantic-settings>=2.16,<3",
+    "sqlalchemy[asyncio]>=2.1,<2.2",
+    "uvicorn>=0.58,<0.59",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29,<0.30",
+    "mypy>=2.5,<3",
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1.5,<2",
+    "ruff>=0.17.8,<0.18",
+]
+
+[build-system]
+requires = ["hatchling>=1.33,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hroshyky"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "N", "RUF", "S", "SIM", "UP", "W"]
+# Ukrainian text legitimately uses letters that look like Latin ones.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# aiogram names a parameter `timeout`, and the test double has to match it.
+"tests/*" = ["ASYNC109", "S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "migrations"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "asyncpg.*"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

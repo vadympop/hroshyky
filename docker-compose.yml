@@ -1,0 +1,76 @@
+x-app: &app
+  build: .
+  image: hroshyky
+  init: true
+  restart: unless-stopped
+
+x-app-env: &app-env
+  DB_HOST: db
+  DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+x-after-migrations: &after-migrations
+  migrate:
+    condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hroshyky
+      POSTGRES_USER: hroshyky
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      # Since version 18 the image keeps its data in a subdirectory of this path.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hroshyky -d hroshyky -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  bot:
+    <<: *app
+    command: ["python", "-m", "hroshyky.bot"]
+    environment:
+      <<: *app-env
+      BOT_TOKEN: ${BOT_TOKEN:?Set BOT_TOKEN in .env}
+    depends_on: *after-migrations
+
+  api:
+    <<: *app
+    command: ["python", "-m", "hroshyky.api"]
+    environment:
+      <<: *app-env
+      API_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=8)"
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+    depends_on: *after-migrations
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "hroshyky.worker"]
+    environment: *app-env
+    depends_on: *after-migrations
+
+volumes:
+  db-data:
