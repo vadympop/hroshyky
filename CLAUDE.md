@@ -7,7 +7,7 @@ Personal expense tracker with receipt scanning. Part 1 is a Telegram bot, Part 2
 
 ## Commands
 
-The tests need a PostgreSQL 18 server and `DB_PASSWORD` in the environment; see "Develop" in
+The tests need PostgreSQL 18, Redis and `DB_PASSWORD` in the environment; see "Develop" in
 [README.md](README.md). They recreate their own `hroshyky_test` database.
 
 ```sh
@@ -42,7 +42,13 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
 - Nobody can join without an invitation, and only accounts with `users.is_owner` can create one. The
   owner's own link comes from `python -m hroshyky.bot.owner_link`. In tests, use `register` from
   `tests/conftest.py` to get an account.
-- Bot dialogs are aiogram states kept in memory, so a restart drops unfinished ones.
+- Bot dialogs are aiogram states kept in Redis for a day (`bot/storage.py`), so their data must be
+  JSON: a `Decimal` goes in as text. Tests keep them in memory.
+- A handler that waits for typed text uses the `Answer` filter, which leaves out commands and menu
+  buttons.
+- A transaction has one entry for each wallet it changes, negative when money leaves. A balance is
+  the opening balance plus the entries (`WalletsService.balances`) and is never stored.
+- The bot saves an expense at once and offers corrections after it, so there are no drafts.
 
 ## Rules
 
