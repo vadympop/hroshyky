@@ -1,5 +1,6 @@
-"""How the bot writes and reads amounts of money."""
+"""How the bot writes dates, and writes and reads amounts of money."""
 
+import datetime
 import re
 from decimal import Decimal
 
@@ -13,6 +14,10 @@ WALLET_ICONS = {WalletType.CARD: "💳", WalletType.CASH: "💵", WalletType.OTH
 
 # Up to 12 digits before the separator, which is what the database column holds.
 _AMOUNT = re.compile(r"([+-]?[0-9]{1,12})(?:[.,]([0-9]{1,2}))?")
+
+
+def format_date(moment: datetime.datetime) -> str:
+    return f"{moment:%d.%m.%Y}"
 
 
 def format_money(amount: Decimal, currency: Currency) -> str:

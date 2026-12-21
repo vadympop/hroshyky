@@ -36,7 +36,7 @@ async def register(
         Language.from_code(event_from_user.language_code),
     )
     t = TEXTS[user.language]
-    await message.answer(t.welcome, reply_markup=menu.main_menu(t))
+    await message.answer(t.welcome, reply_markup=menu.main_menu(user, t))
     await message.answer(t.choose_language, reply_markup=menu.languages())
 
 

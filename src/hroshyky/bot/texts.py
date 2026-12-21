@@ -10,6 +10,7 @@ from hroshyky.domains.invitations.exceptions import (
     InvitationNotFoundError,
     OwnerOnlyError,
 )
+from hroshyky.domains.invitations.service import LIFETIME
 from hroshyky.domains.users.enums import Language
 from hroshyky.domains.wallets.enums import WalletType
 from hroshyky.domains.wallets.exceptions import (
@@ -26,6 +27,7 @@ class Texts:
     menu_wallets: str
     menu_categories: str
     menu_language: str
+    menu_invitations: str
     add_wallet: str
     archived_wallets: str
     archive: str
@@ -33,6 +35,9 @@ class Texts:
     back: str
     cancel: str
     zero_balance: str
+    create_invitation: str
+    cancel_invitation: str
+    open_invitation: str
 
     # Start and settings
     welcome: str
@@ -60,6 +65,11 @@ class Texts:
     # Categories
     categories: str
 
+    # Invitations
+    invitations: str
+    joined: str
+    invitation_details: str
+
     # Everything else
     cancelled: str
     not_understood: str
@@ -76,6 +86,7 @@ UK = Texts(
     menu_wallets="👛 Гаманці",
     menu_categories="🗂 Категорії",
     menu_language="🌐 Мова",
+    menu_invitations="✉️ Запрошення",
     add_wallet="➕ Додати гаманець",
     archived_wallets="🗄 Архів ({count})",
     archive="🗄 В архів",
@@ -83,6 +94,9 @@ UK = Texts(
     back="« Назад",
     cancel="Скасувати",
     zero_balance="Почати з нуля",
+    create_invitation="➕ Створити запрошення",
+    cancel_invitation="🚫 Скасувати запрошення",
+    open_invitation="🔗 №{number}, діє до {date}",
     welcome=(
         "Привіт! Я hroshyky, записник витрат.\n\n"
         "Почніть із гаманця: додайте картку або готівку й вкажіть, скільки там зараз."
@@ -106,6 +120,11 @@ UK = Texts(
     bad_amount="Не можу прочитати суму. Напишіть число, наприклад 1250,50.",
     wallet_created="Гаманець додано.",
     categories="Ваші категорії:",
+    invitations=f"Кожне запрошення впускає одну людину й діє {LIFETIME.days} днів.",
+    joined="Приєдналися:",
+    invitation_details=(
+        "Запрошення №{number}, діє до {date}. Надішліть це посилання одній людині:\n\n{link}"
+    ),
     cancelled="Скасовано.",
     not_understood="Не розумію. Скористайтеся кнопками внизу.",
     outdated_button="Ця кнопка вже не діє. Відкрийте меню ще раз.",
@@ -158,6 +177,7 @@ EN = Texts(
     menu_wallets="👛 Wallets",
     menu_categories="🗂 Categories",
     menu_language="🌐 Language",
+    menu_invitations="✉️ Invitations",
     add_wallet="➕ Add a wallet",
     archived_wallets="🗄 Archive ({count})",
     archive="🗄 Archive",
@@ -165,6 +185,9 @@ EN = Texts(
     back="« Back",
     cancel="Cancel",
     zero_balance="Start from zero",
+    create_invitation="➕ Create an invitation",
+    cancel_invitation="🚫 Cancel the invitation",
+    open_invitation="🔗 No. {number}, valid until {date}",
     welcome=(
         "Hi! I'm hroshyky, an expense tracker.\n\n"
         "Start with a wallet: add a card or cash and tell me how much is there now."
@@ -188,6 +211,11 @@ EN = Texts(
     bad_amount="I can't read that amount. Send a number, for example 1250,50.",
     wallet_created="Wallet added.",
     categories="Your categories:",
+    invitations=f"Each invitation lets one person in and works for {LIFETIME.days} days.",
+    joined="Joined:",
+    invitation_details=(
+        "Invitation No. {number}, valid until {date}. Send this link to one person:\n\n{link}"
+    ),
     cancelled="Cancelled.",
     not_understood="I don't understand. Use the buttons below.",
     outdated_button="This button no longer works. Open the menu again.",

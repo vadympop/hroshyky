@@ -28,9 +28,9 @@ async def start(
     # People who are in already may still open a link: the server's one makes them an owner.
     promoted = await services.users.become_owner(user, command.args) if command.args else False
     text = t.became_owner if promoted else t.welcome_back
-    await message.answer(text, reply_markup=menu.main_menu(t))
+    await message.answer(text, reply_markup=menu.main_menu(user, t))
 
 
-async def cancel(message: Message, state: FSMContext, t: Texts) -> None:
+async def cancel(message: Message, state: FSMContext, user: User, t: Texts) -> None:
     await state.clear()
-    await message.answer(t.cancelled, reply_markup=menu.main_menu(t))
+    await message.answer(t.cancelled, reply_markup=menu.main_menu(user, t))

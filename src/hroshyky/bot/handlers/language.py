@@ -30,5 +30,5 @@ async def change(
     t = TEXTS[user.language]
     if isinstance(callback.message, Message):
         # A new message, not an edit: only that can replace the menu keyboard.
-        await callback.message.answer(t.language_changed, reply_markup=menu.main_menu(t))
+        await callback.message.answer(t.language_changed, reply_markup=menu.main_menu(user, t))
     await callback.answer()
