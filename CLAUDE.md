@@ -3,7 +3,7 @@
 Personal expense tracker with receipt scanning. Part 1 is a Telegram bot, Part 2 adds a web panel.
 
 - [Requirements](https://claude.ai/artifact/9QTsHhgiYq78RY6U442cVq)
-- [Part 1 plan](https://claude.ai/artifact/YVTChUZzdbsBdRwBi1RwUM): six steps, one pull request each
+- [Part 1 plan](https://claude.ai/artifact/YVTChUZzdbsBdRwBi1RwUM): seven steps, one pull request each
 
 ## Commands
 
@@ -12,7 +12,7 @@ The tests need a PostgreSQL 18 server and `DB_PASSWORD` in the environment; see 
 
 ```sh
 uv sync
-uv run pytest                      # one file: uv run pytest tests/test_bot.py
+uv run pytest                      # one file: uv run pytest tests/bot/test_wallets.py
 uv run ruff check --fix && uv run ruff format
 uv run mypy
 uv run alembic revision --autogenerate -m "add wallets"
@@ -36,6 +36,9 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
   `domains/models.py`, or Alembic autogenerate will not see it.
 - The bot calls the services directly, not through the HTTP API. Its handlers get `services`, `user`
   and `t` (texts in the user's language) from `ContextMiddleware`.
+- The bot gets updates by webhook (`bot/webhook.py`); `BOT_MODE=polling` is the alternative. In webhook
+  mode an exception that leaves the dispatcher makes Telegram send the update again, so
+  `ErrorsMiddleware` handles every error that comes after a handler has started.
 - Bot dialogs are aiogram states kept in memory, so a restart drops unfinished ones.
 
 ## Rules
