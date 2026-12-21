@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 from aiogram import Dispatcher
-from aiogram.exceptions import TelegramBadRequest
+from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from aiogram.methods import AnswerCallbackQuery, GetMe
 
 from hroshyky.bot.texts import EN
@@ -165,3 +165,11 @@ async def test_unexpected_errors_get_an_answer(
 
     assert await chat.send("/wallets") == [EN.unexpected_error]
     assert "boom" in caplog.text
+
+
+@pytest.mark.parametrize("text", ["/wallets", "/start"])
+async def test_a_user_who_blocked_the_bot_is_not_an_error(chat: Chat, text: str) -> None:
+    chat.telegram.error = TelegramForbiddenError(GetMe(), "Forbidden: bot was blocked by the user")
+
+    # Must not raise: Telegram would keep sending the update again.
+    await chat.send(text)
