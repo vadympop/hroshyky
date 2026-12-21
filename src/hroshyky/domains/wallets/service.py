@@ -77,7 +77,7 @@ class WalletsService:
             await self.check_name(user_id, wallet.name)
             async with self._unique_name():
                 wallet.archived_at = None
-                await self._wallets.flush()
+                await self._uow.flush()
         return wallet
 
     @asynccontextmanager

@@ -23,6 +23,3 @@ class WalletsRepository:
     async def add(self, wallet: Wallet) -> None:
         self._session.add(wallet)
         await self._session.flush()
-
-    async def flush(self) -> None:
-        await self._session.flush()
