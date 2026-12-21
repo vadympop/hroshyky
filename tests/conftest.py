@@ -7,10 +7,14 @@ from pathlib import Path
 
 import asyncpg
 import pytest
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from hroshyky.config import Settings
-from hroshyky.db import create_engine
+from hroshyky.core.config import Settings
+from hroshyky.core.database.engine import create_engine, create_session_factory
+from hroshyky.domains.services import Services
+from hroshyky.domains.users.enums import Language
+from hroshyky.domains.users.models import User
 
 ROOT = Path(__file__).parent.parent
 TEST_DB = "hroshyky_test"
@@ -58,3 +62,22 @@ async def engine(settings: Settings) -> AsyncIterator[AsyncEngine]:
     engine = create_engine(settings)
     yield engine
     await engine.dispose()
+
+
+@pytest.fixture
+async def session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
+    """Sessions on empty tables."""
+    async with engine.begin() as connection:
+        await connection.execute(text("TRUNCATE users RESTART IDENTITY CASCADE"))
+    return create_session_factory(engine)
+
+
+@pytest.fixture
+async def services(session_factory: async_sessionmaker[AsyncSession]) -> AsyncIterator[Services]:
+    async with session_factory() as session:
+        yield Services.from_session(session)
+
+
+@pytest.fixture
+async def user(services: Services) -> User:
+    return await services.users.register_telegram(1, Language.EN)
