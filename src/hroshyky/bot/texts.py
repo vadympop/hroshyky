@@ -5,6 +5,11 @@ from dataclasses import dataclass
 
 from hroshyky.core.exceptions import DomainError
 from hroshyky.domains.categories.enums import DefaultCategory as C
+from hroshyky.domains.invitations.exceptions import (
+    InvalidInvitationError,
+    InvitationNotFoundError,
+    OwnerOnlyError,
+)
 from hroshyky.domains.users.enums import Language
 from hroshyky.domains.wallets.enums import WalletType
 from hroshyky.domains.wallets.exceptions import (
@@ -132,6 +137,12 @@ UK = Texts(
         WalletNotFoundError: "Такого гаманця немає.",
         WalletNameTakenError: "Гаманець із такою назвою вже є. Оберіть іншу назву.",
         InvalidWalletNameError: f"Назва має містити від 1 до {NAME_MAX_LENGTH} символів.",
+        InvalidInvitationError: (
+            "Це запрошення не діє: його вже використали, скасували або минув його строк. "
+            "Попросіть нове."
+        ),
+        InvitationNotFoundError: "Це запрошення вже використали, скасували або минув його строк.",
+        OwnerOnlyError: "Запрошувати людей може лише власник бота.",
     },
     commands={
         "wallets": "Гаманці",
@@ -207,6 +218,12 @@ EN = Texts(
         WalletNotFoundError: "There is no such wallet.",
         WalletNameTakenError: "You already have a wallet with this name. Choose another one.",
         InvalidWalletNameError: f"A name must be 1 to {NAME_MAX_LENGTH} characters long.",
+        InvalidInvitationError: (
+            "This invitation no longer works: it was used, cancelled or has expired. "
+            "Please ask for a new one."
+        ),
+        InvitationNotFoundError: "This invitation was already used, cancelled or has expired.",
+        OwnerOnlyError: "Only the owner of the bot can invite people.",
     },
     commands={
         "wallets": "Wallets",
