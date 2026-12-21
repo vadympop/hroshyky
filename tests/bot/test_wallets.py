@@ -7,6 +7,7 @@ from aiogram.methods import AnswerCallbackQuery, GetMe
 
 from hroshyky.bot.texts import EN
 from hroshyky.domains.services import Services
+from hroshyky.domains.users.models import User
 from hroshyky.domains.wallets.enums import Currency, WalletType
 from tests.bot.chat import Chat
 from tests.conftest import register
@@ -74,7 +75,9 @@ async def test_wrong_answers_can_be_corrected(chat: Chat) -> None:
     assert (await chat.send("5"))[0].startswith(EN.wallet_created)
 
 
-@pytest.mark.parametrize("leave", ["/cancel", "/start", "/categories", EN.menu_wallets])
+@pytest.mark.parametrize(
+    "leave", ["/cancel", "/start", "/categories", EN.menu_wallets, EN.menu_language]
+)
 async def test_commands_and_menu_leave_the_dialog(chat: Chat, leave: str) -> None:
     await chat.send("/wallets")
     await chat.tap(EN.add_wallet)
@@ -82,6 +85,18 @@ async def test_commands_and_menu_leave_the_dialog(chat: Chat, leave: str) -> Non
     await chat.send(leave)
 
     assert await chat.send("Mono") == [EN.not_understood]
+
+
+async def test_a_later_menu_button_is_not_taken_for_a_name(
+    dispatcher: Dispatcher, owner: User
+) -> None:
+    chat = Chat(dispatcher, telegram_id=1000)
+    await chat.send("/wallets")
+    await chat.tap(EN.add_wallet)
+
+    [answer] = await chat.send(EN.menu_invitations)
+
+    assert answer.startswith(EN.invitations)
 
 
 async def test_cancel_button(chat: Chat) -> None:

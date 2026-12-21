@@ -6,6 +6,7 @@ from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from hroshyky.bot.formatting import SYMBOLS, format_money, wallet_title
+from hroshyky.bot.keyboards.common import with_cancel
 from hroshyky.bot.texts import Texts
 from hroshyky.domains.wallets.enums import Currency, WalletType
 from hroshyky.domains.wallets.models import Wallet
@@ -15,7 +16,6 @@ class WalletsScreen(StrEnum):
     ACTIVE = "active"
     ARCHIVED = "archived"
     ADD = "add"
-    CANCEL = "cancel"
 
 
 class OpenScreen(CallbackData, prefix="wallets"):
@@ -84,30 +84,25 @@ def wallet(wallet: Wallet, t: Texts) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=builder.adjust(1).export())
 
 
-def _with_cancel(builder: InlineKeyboardBuilder, t: Texts, *sizes: int) -> InlineKeyboardMarkup:
-    builder.button(text=t.cancel, callback_data=OpenScreen(screen=WalletsScreen.CANCEL))
-    return InlineKeyboardMarkup(inline_keyboard=builder.adjust(*sizes, 1).export())
-
-
 def ask_name(t: Texts) -> InlineKeyboardMarkup:
-    return _with_cancel(InlineKeyboardBuilder(), t)
+    return with_cancel(InlineKeyboardBuilder(), t)
 
 
 def ask_type(t: Texts) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     for type_, name in t.wallet_types.items():
         builder.button(text=name, callback_data=TypeChoice(type=type_))
-    return _with_cancel(builder, t, len(t.wallet_types))
+    return with_cancel(builder, t, len(t.wallet_types))
 
 
 def ask_currency(t: Texts) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     for currency, symbol in SYMBOLS.items():
         builder.button(text=f"{currency} {symbol}", callback_data=CurrencyChoice(currency=currency))
-    return _with_cancel(builder, t, len(SYMBOLS))
+    return with_cancel(builder, t, len(SYMBOLS))
 
 
 def ask_opening_balance(t: Texts) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.button(text=t.zero_balance, callback_data=ZeroBalance())
-    return _with_cancel(builder, t, 1)
+    return with_cancel(builder, t, 1)

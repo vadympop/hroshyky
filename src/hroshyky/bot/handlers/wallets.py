@@ -7,7 +7,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
 
-from hroshyky.bot.filters import MenuButton
+from hroshyky.bot.filters import Answer, MenuButton
 from hroshyky.bot.formatting import parse_money, wallet_details
 from hroshyky.bot.handlers.common import show
 from hroshyky.bot.keyboards import wallets as keyboards
@@ -33,20 +33,18 @@ def create_router() -> Router:
     message.register(show_active, MenuButton("menu_wallets"))
     callback.register(show_active, OpenScreen.filter(F.screen == WalletsScreen.ACTIVE))
     callback.register(show_archived, OpenScreen.filter(F.screen == WalletsScreen.ARCHIVED))
-    callback.register(cancel, OpenScreen.filter(F.screen == WalletsScreen.CANCEL))
 
     callback.register(show_wallet, WalletButton.filter(F.action == WalletAction.VIEW))
     callback.register(archive, WalletButton.filter(F.action == WalletAction.ARCHIVE))
     callback.register(restore, WalletButton.filter(F.action == WalletAction.RESTORE))
 
     callback.register(start_adding, OpenScreen.filter(F.screen == WalletsScreen.ADD))
-    # A mistyped command must not become a name.
-    message.register(set_name, StateFilter(NewWallet.name), F.text, ~F.text.startswith("/"))
+    message.register(set_name, StateFilter(NewWallet.name), Answer())
     callback.register(set_type, StateFilter(NewWallet.type), keyboards.TypeChoice.filter())
     callback.register(
         set_currency, StateFilter(NewWallet.currency), keyboards.CurrencyChoice.filter()
     )
-    message.register(set_opening_balance, StateFilter(NewWallet.opening_balance), F.text)
+    message.register(set_opening_balance, StateFilter(NewWallet.opening_balance), Answer())
     callback.register(
         set_zero_balance, StateFilter(NewWallet.opening_balance), keyboards.ZeroBalance.filter()
     )
@@ -70,11 +68,6 @@ async def show_archived(callback: CallbackQuery, services: Services, user: User,
     wallets = await services.wallets.list_archived(user.id)
     text = t.archived_title if wallets else t.no_archived
     await show(callback, text, keyboards.archived_wallets(wallets, t))
-
-
-async def cancel(callback: CallbackQuery, state: FSMContext, t: Texts) -> None:
-    await state.clear()
-    await show(callback, t.cancelled)
 
 
 async def show_wallet(

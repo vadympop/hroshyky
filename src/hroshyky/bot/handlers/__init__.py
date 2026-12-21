@@ -13,7 +13,7 @@ from hroshyky.bot.handlers import (
 
 
 def create_router() -> Router:
-    """Order matters: menu buttons come before dialogs, so they always leave a dialog."""
+    """Order matters: the fallback answers whatever the others did not."""
     registered = Router(name="registered")
     registered.message.filter(IsRegistered())
     registered.callback_query.filter(IsRegistered())
