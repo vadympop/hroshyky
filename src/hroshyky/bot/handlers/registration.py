@@ -1,7 +1,5 @@
 """Handlers for people who have no account yet."""
 
-import hmac
-
 from aiogram import Router
 from aiogram.filters import CommandObject, CommandStart
 from aiogram.types import CallbackQuery, Message
@@ -26,17 +24,19 @@ async def register(
     command: CommandObject,
     event_from_user: TelegramUser,
     services: Services,
-    signup_code: str,
     t: Texts,
 ) -> None:
-    if signup_code and not hmac.compare_digest((command.args or "").encode(), signup_code.encode()):
+    if not command.args:
         await message.answer(t.invite_only)
         return
-    user = await services.users.register_telegram(
-        event_from_user.id, Language.from_code(event_from_user.language_code)
+    user = await services.users.join_with_telegram(
+        command.args,
+        event_from_user.id,
+        event_from_user.full_name,
+        Language.from_code(event_from_user.language_code),
     )
     t = TEXTS[user.language]
-    await message.answer(t.welcome, reply_markup=menu.main_menu(t))
+    await message.answer(t.welcome, reply_markup=menu.main_menu(user, t))
     await message.answer(t.choose_language, reply_markup=menu.languages())
 
 

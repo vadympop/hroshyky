@@ -14,12 +14,10 @@ from hroshyky.bot.texts import EN, UK, Texts
 logger = logging.getLogger(__name__)
 
 
-def create_dispatcher(
-    session_factory: async_sessionmaker[AsyncSession], signup_code: str
-) -> Dispatcher:
+def create_dispatcher(session_factory: async_sessionmaker[AsyncSession]) -> Dispatcher:
     # Dialogs live in memory: a restart forgets a half-finished one, never saved data.
     # The isolation handles one update per user at a time, so a double tap cannot act twice.
-    dispatcher = Dispatcher(events_isolation=SimpleEventIsolation(), signup_code=signup_code)
+    dispatcher = Dispatcher(events_isolation=SimpleEventIsolation())
     dispatcher.update.outer_middleware(ContextMiddleware(session_factory))
     dispatcher.message.middleware(ErrorsMiddleware())
     dispatcher.callback_query.middleware(ErrorsMiddleware())

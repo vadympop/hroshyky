@@ -78,6 +78,16 @@ async def services(session_factory: async_sessionmaker[AsyncSession]) -> AsyncIt
         yield Services.from_session(session)
 
 
+async def register(services: Services, telegram_id: int, language: Language = Language.EN) -> User:
+    """An ordinary account, invited by an owner whose Telegram ID is 1000."""
+    owner = await services.users.get_by_telegram_id(1000)
+    if owner is None:
+        code = (await services.invitations.create_for_owner()).code
+        owner = await services.users.join_with_telegram(code, 1000, "Owner", Language.EN)
+    code = (await services.invitations.create(owner)).code
+    return await services.users.join_with_telegram(code, telegram_id, "Test", language)
+
+
 @pytest.fixture
 async def user(services: Services) -> User:
-    return await services.users.register_telegram(1, Language.EN)
+    return await register(services, 1)

@@ -3,6 +3,7 @@ from aiogram.types import CallbackQuery, Message
 
 from hroshyky.bot.keyboards import menu
 from hroshyky.bot.texts import Texts
+from hroshyky.domains.users.models import User
 
 
 def create_router() -> Router:
@@ -12,8 +13,8 @@ def create_router() -> Router:
     return router
 
 
-async def unknown_message(message: Message, t: Texts) -> None:
-    await message.answer(t.not_understood, reply_markup=menu.main_menu(t))
+async def unknown_message(message: Message, user: User, t: Texts) -> None:
+    await message.answer(t.not_understood, reply_markup=menu.main_menu(user, t))
 
 
 async def outdated_button(callback: CallbackQuery, t: Texts) -> None:

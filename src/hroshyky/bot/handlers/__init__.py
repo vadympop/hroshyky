@@ -1,7 +1,15 @@
 from aiogram import Router
 
 from hroshyky.bot.filters import IsRegistered
-from hroshyky.bot.handlers import categories, fallback, language, registration, start, wallets
+from hroshyky.bot.handlers import (
+    categories,
+    fallback,
+    invitations,
+    language,
+    registration,
+    start,
+    wallets,
+)
 
 
 def create_router() -> Router:
@@ -14,6 +22,7 @@ def create_router() -> Router:
         language.create_router(),
         categories.create_router(),
         wallets.create_router(),
+        invitations.create_router(),
         fallback.create_router(),
     )
 

@@ -9,6 +9,7 @@ from hroshyky.bot.texts import EN
 from hroshyky.domains.services import Services
 from hroshyky.domains.wallets.enums import Currency, WalletType
 from tests.bot.chat import Chat
+from tests.conftest import register
 
 
 async def add_wallet(chat: Chat, name: str, balance: str = "10") -> list[str]:
@@ -117,11 +118,13 @@ async def test_restore_with_a_taken_name(chat: Chat) -> None:
     ]
 
 
-async def test_wallet_of_another_user_is_not_reachable(chat: Chat, dispatcher: Dispatcher) -> None:
+async def test_wallet_of_another_user_is_not_reachable(
+    chat: Chat, dispatcher: Dispatcher, services: Services
+) -> None:
     await add_wallet(chat, "Tatra")
     archive = next(b.callback_data for b in chat.buttons if b.text == EN.archive) or ""
     stranger = Chat(dispatcher, telegram_id=8)
-    await stranger.send("/start")
+    await register(services, 8)
 
     for data in (archive, archive.replace("archive", "view")):
         assert await stranger.tap_data(data) == ["There is no such wallet."]

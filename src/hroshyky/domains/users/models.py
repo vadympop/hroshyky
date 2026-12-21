@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from sqlalchemy import ForeignKey, String, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from hroshyky.core.database.base_model import Base, BigInt, BigIntPk
@@ -10,6 +10,8 @@ class User(Base):
 
     id: Mapped[BigIntPk]
     language: Mapped[Language]
+    # Only owners can invite people.
+    is_owner: Mapped[bool] = mapped_column(default=False, server_default=false())
 
 
 class UserIdentity(Base):

@@ -5,6 +5,12 @@ from dataclasses import dataclass
 
 from hroshyky.core.exceptions import DomainError
 from hroshyky.domains.categories.enums import DefaultCategory as C
+from hroshyky.domains.invitations.exceptions import (
+    InvalidInvitationError,
+    InvitationNotFoundError,
+    OwnerOnlyError,
+)
+from hroshyky.domains.invitations.service import LIFETIME
 from hroshyky.domains.users.enums import Language
 from hroshyky.domains.wallets.enums import WalletType
 from hroshyky.domains.wallets.exceptions import (
@@ -21,6 +27,7 @@ class Texts:
     menu_wallets: str
     menu_categories: str
     menu_language: str
+    menu_invitations: str
     add_wallet: str
     archived_wallets: str
     archive: str
@@ -28,10 +35,14 @@ class Texts:
     back: str
     cancel: str
     zero_balance: str
+    create_invitation: str
+    cancel_invitation: str
+    open_invitation: str
 
     # Start and settings
     welcome: str
     welcome_back: str
+    became_owner: str
     invite_only: str
     press_start: str
     choose_language: str
@@ -54,6 +65,11 @@ class Texts:
     # Categories
     categories: str
 
+    # Invitations
+    invitations: str
+    joined: str
+    invitation_details: str
+
     # Everything else
     cancelled: str
     not_understood: str
@@ -70,6 +86,7 @@ UK = Texts(
     menu_wallets="👛 Гаманці",
     menu_categories="🗂 Категорії",
     menu_language="🌐 Мова",
+    menu_invitations="✉️ Запрошення",
     add_wallet="➕ Додати гаманець",
     archived_wallets="🗄 Архів ({count})",
     archive="🗄 В архів",
@@ -77,11 +94,15 @@ UK = Texts(
     back="« Назад",
     cancel="Скасувати",
     zero_balance="Почати з нуля",
+    create_invitation="➕ Створити запрошення",
+    cancel_invitation="🚫 Скасувати запрошення",
+    open_invitation="🔗 №{number}, діє до {date}",
     welcome=(
         "Привіт! Я hroshyky, записник витрат.\n\n"
         "Почніть із гаманця: додайте картку або готівку й вкажіть, скільки там зараз."
     ),
     welcome_back="З поверненням! Оберіть, що зробити.",
+    became_owner="Тепер ви власник бота й можете запрошувати людей.",
     invite_only="Поки що бот працює лише за запрошенням. Відкрийте його за посиланням-запрошенням.",
     press_start="Щоб почати, надішліть /start.",
     choose_language="Оберіть мову:",
@@ -99,6 +120,11 @@ UK = Texts(
     bad_amount="Не можу прочитати суму. Напишіть число, наприклад 1250,50.",
     wallet_created="Гаманець додано.",
     categories="Ваші категорії:",
+    invitations=f"Кожне запрошення впускає одну людину й діє {LIFETIME.days} днів.",
+    joined="Приєдналися:",
+    invitation_details=(
+        "Запрошення №{number}, діє до {date}. Надішліть це посилання одній людині:\n\n{link}"
+    ),
     cancelled="Скасовано.",
     not_understood="Не розумію. Скористайтеся кнопками внизу.",
     outdated_button="Ця кнопка вже не діє. Відкрийте меню ще раз.",
@@ -132,6 +158,12 @@ UK = Texts(
         WalletNotFoundError: "Такого гаманця немає.",
         WalletNameTakenError: "Гаманець із такою назвою вже є. Оберіть іншу назву.",
         InvalidWalletNameError: f"Назва має містити від 1 до {NAME_MAX_LENGTH} символів.",
+        InvalidInvitationError: (
+            "Це запрошення не діє: його вже використали, скасували або минув його строк. "
+            "Попросіть нове."
+        ),
+        InvitationNotFoundError: "Це запрошення вже використали, скасували або минув його строк.",
+        OwnerOnlyError: "Запрошувати людей може лише власник бота.",
     },
     commands={
         "wallets": "Гаманці",
@@ -145,6 +177,7 @@ EN = Texts(
     menu_wallets="👛 Wallets",
     menu_categories="🗂 Categories",
     menu_language="🌐 Language",
+    menu_invitations="✉️ Invitations",
     add_wallet="➕ Add a wallet",
     archived_wallets="🗄 Archive ({count})",
     archive="🗄 Archive",
@@ -152,11 +185,15 @@ EN = Texts(
     back="« Back",
     cancel="Cancel",
     zero_balance="Start from zero",
+    create_invitation="➕ Create an invitation",
+    cancel_invitation="🚫 Cancel the invitation",
+    open_invitation="🔗 No. {number}, valid until {date}",
     welcome=(
         "Hi! I'm hroshyky, an expense tracker.\n\n"
         "Start with a wallet: add a card or cash and tell me how much is there now."
     ),
     welcome_back="Welcome back! Choose what to do.",
+    became_owner="You are now an owner of the bot and can invite people.",
     invite_only="The bot is invite-only for now. Please open it with your invitation link.",
     press_start="Send /start to begin.",
     choose_language="Choose a language:",
@@ -174,6 +211,11 @@ EN = Texts(
     bad_amount="I can't read that amount. Send a number, for example 1250,50.",
     wallet_created="Wallet added.",
     categories="Your categories:",
+    invitations=f"Each invitation lets one person in and works for {LIFETIME.days} days.",
+    joined="Joined:",
+    invitation_details=(
+        "Invitation No. {number}, valid until {date}. Send this link to one person:\n\n{link}"
+    ),
     cancelled="Cancelled.",
     not_understood="I don't understand. Use the buttons below.",
     outdated_button="This button no longer works. Open the menu again.",
@@ -207,6 +249,12 @@ EN = Texts(
         WalletNotFoundError: "There is no such wallet.",
         WalletNameTakenError: "You already have a wallet with this name. Choose another one.",
         InvalidWalletNameError: f"A name must be 1 to {NAME_MAX_LENGTH} characters long.",
+        InvalidInvitationError: (
+            "This invitation no longer works: it was used, cancelled or has expired. "
+            "Please ask for a new one."
+        ),
+        InvitationNotFoundError: "This invitation was already used, cancelled or has expired.",
+        OwnerOnlyError: "Only the owner of the bot can invite people.",
     },
     commands={
         "wallets": "Wallets",

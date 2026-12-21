@@ -8,17 +8,21 @@ from aiogram.types import (
 
 from hroshyky.bot.texts import Texts
 from hroshyky.domains.users.enums import Language
+from hroshyky.domains.users.models import User
 
 
 class LanguageChoice(CallbackData, prefix="language"):
     language: Language
 
 
-def main_menu(t: Texts) -> ReplyKeyboardMarkup:
+def main_menu(user: User, t: Texts) -> ReplyKeyboardMarkup:
+    last_row = [KeyboardButton(text=t.menu_language)]
+    if user.is_owner:
+        last_row.insert(0, KeyboardButton(text=t.menu_invitations))
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text=t.menu_wallets), KeyboardButton(text=t.menu_categories)],
-            [KeyboardButton(text=t.menu_language)],
+            last_row,
         ],
         resize_keyboard=True,
         is_persistent=True,

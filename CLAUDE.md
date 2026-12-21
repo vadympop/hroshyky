@@ -39,6 +39,9 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
 - The bot gets updates by webhook (`bot/webhook.py`); `BOT_MODE=polling` is the alternative. In webhook
   mode an exception that leaves the dispatcher makes Telegram send the update again, so
   `ErrorsMiddleware` handles every error that comes after a handler has started.
+- Nobody can join without an invitation, and only accounts with `users.is_owner` can create one. The
+  owner's own link comes from `python -m hroshyky.bot.owner_link`. In tests, use `register` from
+  `tests/conftest.py` to get an account.
 - Bot dialogs are aiogram states kept in memory, so a restart drops unfinished ones.
 
 ## Rules

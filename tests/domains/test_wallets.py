@@ -5,7 +5,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hroshyky.domains.services import Services
-from hroshyky.domains.users.enums import Language
 from hroshyky.domains.users.models import User
 from hroshyky.domains.wallets.enums import Currency, WalletType
 from hroshyky.domains.wallets.exceptions import (
@@ -14,6 +13,7 @@ from hroshyky.domains.wallets.exceptions import (
     WalletNotFoundError,
 )
 from hroshyky.domains.wallets.models import Wallet
+from tests.conftest import register
 
 
 async def create(services: Services, user_id: int, name: str = "Tatra") -> Wallet:
@@ -48,7 +48,7 @@ async def test_bad_names_are_rejected(services: Services, user: User, name: str)
 
 
 async def test_a_name_is_unique_within_one_account(services: Services, user: User) -> None:
-    other = await services.users.register_telegram(2, Language.EN)
+    other = await register(services, 2)
     await create(services, user.id)
     await create(services, other.id)
 
@@ -71,7 +71,7 @@ async def test_double_tap_creates_one_wallet(
 
 
 async def test_users_cannot_reach_each_others_wallets(services: Services, user: User) -> None:
-    other = await services.users.register_telegram(2, Language.EN)
+    other = await register(services, 2)
     wallet = await create(services, user.id)
 
     assert await services.wallets.list_active(other.id) == []
