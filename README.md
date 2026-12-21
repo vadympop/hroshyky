@@ -2,8 +2,8 @@
 
 Personal expense tracker with receipt scanning. A Telegram bot comes first, a web panel later.
 
-Status: the bot has accounts, wallets in EUR and UAH, and default categories, in Ukrainian and
-English. Entering expenses is the next step.
+Status: the bot has accounts, invitations, wallets in EUR and UAH, and default categories, in
+Ukrainian and English. Entering expenses is the next step.
 
 ## Run it
 
@@ -46,6 +46,9 @@ docker compose exec bot python -m hroshyky.bot.owner_link
 It prints a link that makes whoever opens it an owner, so do not share it. It also works for an
 account that already exists. Every link works once and expires after 7 days.
 
+The owner invites other people with the ✉️ Invitations button in the bot, sees there who joined, and
+can cancel a link nobody has used yet.
+
 ## Layout
 
 | Path | What it is |
@@ -53,7 +56,7 @@ account that already exists. Every link works once and expires after 7 days.
 | `src/hroshyky/bot` | Telegram bot (aiogram, webhook or long polling) |
 | `src/hroshyky/api` | HTTP API (FastAPI), only `/health` for now |
 | `src/hroshyky/worker` | Background jobs: receipt lookups and exchange rates will go here |
-| `src/hroshyky/domains` | Business rules and tables, one package each: users, wallets, categories |
+| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories |
 | `src/hroshyky/core` | Settings, logging and database access |
 | `migrations` | Alembic migrations |
 
