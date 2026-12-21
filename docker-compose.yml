@@ -45,6 +45,7 @@ services:
     environment:
       <<: *app-env
       BOT_TOKEN: ${BOT_TOKEN:?Set BOT_TOKEN in .env}
+      SIGNUP_CODE: ${SIGNUP_CODE:-}
     depends_on: *after-migrations
 
   api:

@@ -31,3 +31,9 @@ def test_bot_refuses_to_start_without_a_token(
 
     with pytest.raises(ValidationError, match="bot_token"):
         BotSettings(_env_file=None, db_password="x")
+
+
+@pytest.mark.parametrize("code", ["with space", "код", "x" * 65])
+def test_signup_code_must_fit_a_telegram_link(code: str) -> None:
+    with pytest.raises(ValidationError, match="signup_code"):
+        BotSettings(_env_file=None, db_password="x", bot_token="x", signup_code=code)

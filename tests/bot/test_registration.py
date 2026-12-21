@@ -1,7 +1,9 @@
 import pytest
 from aiogram import Dispatcher
 from aiogram.enums import ChatType
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from hroshyky.bot.dispatcher import create_dispatcher
 from hroshyky.bot.texts import EN, UK, Texts
 from hroshyky.domains.services import Services
 from tests.bot.chat import Chat
@@ -40,6 +42,21 @@ async def test_strangers_are_asked_to_start(dispatcher: Dispatcher, text: str | 
 
     assert await chat.send(text) == [EN.press_start]
     assert await chat.tap_data("wallets:active") == [EN.press_start]
+
+
+async def test_signup_code(
+    session_factory: async_sessionmaker[AsyncSession], services: Services
+) -> None:
+    chat = Chat(create_dispatcher(session_factory, signup_code="s3cret"))
+
+    assert await chat.send("/start") == [EN.invite_only]
+    assert await chat.send("/start wrong") == [EN.invite_only]
+    assert await chat.send("/start невірний") == [EN.invite_only]
+    assert await services.users.get_by_telegram_id(7) is None
+
+    assert await chat.send("/start s3cret") == [EN.welcome, EN.choose_language]
+    # Those who are in do not need the code any more.
+    assert await chat.send("/start") == [EN.welcome_back]
 
 
 async def test_bot_stays_silent_in_groups(dispatcher: Dispatcher, services: Services) -> None:

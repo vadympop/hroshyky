@@ -8,7 +8,7 @@ from tests.bot.chat import Chat
 
 @pytest.fixture
 def dispatcher(session_factory: async_sessionmaker[AsyncSession]) -> Dispatcher:
-    return create_dispatcher(session_factory)
+    return create_dispatcher(session_factory, signup_code="")
 
 
 @pytest.fixture

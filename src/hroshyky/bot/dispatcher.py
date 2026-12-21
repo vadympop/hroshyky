@@ -9,10 +9,12 @@ from hroshyky.bot.middlewares.errors import ErrorsMiddleware
 from hroshyky.bot.texts import EN, UK, Texts
 
 
-def create_dispatcher(session_factory: async_sessionmaker[AsyncSession]) -> Dispatcher:
+def create_dispatcher(
+    session_factory: async_sessionmaker[AsyncSession], signup_code: str
+) -> Dispatcher:
     # Dialogs live in memory: a restart forgets a half-finished one, never saved data.
     # The isolation handles one update per user at a time, so a double tap cannot act twice.
-    dispatcher = Dispatcher(events_isolation=SimpleEventIsolation())
+    dispatcher = Dispatcher(events_isolation=SimpleEventIsolation(), signup_code=signup_code)
     dispatcher.update.outer_middleware(ContextMiddleware(session_factory))
     dispatcher.message.middleware(ErrorsMiddleware())
     dispatcher.callback_query.middleware(ErrorsMiddleware())
