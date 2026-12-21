@@ -1,18 +1,219 @@
-"""Bot texts in Ukrainian and English."""
+"""Every text the bot shows. A text missing in one language is a type error."""
 
-START = {
-    "uk": (
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from hroshyky.core.exceptions import DomainError
+from hroshyky.domains.categories.enums import DefaultCategory as C
+from hroshyky.domains.users.enums import Language
+from hroshyky.domains.wallets.enums import WalletType
+from hroshyky.domains.wallets.exceptions import (
+    InvalidWalletNameError,
+    WalletNameTakenError,
+    WalletNotFoundError,
+)
+from hroshyky.domains.wallets.models import NAME_MAX_LENGTH
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Texts:
+    # Buttons
+    menu_wallets: str
+    menu_categories: str
+    menu_language: str
+    add_wallet: str
+    archived_wallets: str
+    archive: str
+    restore: str
+    back: str
+    cancel: str
+    zero_balance: str
+
+    # Start and settings
+    welcome: str
+    welcome_back: str
+    invite_only: str
+    press_start: str
+    choose_language: str
+    language_changed: str
+
+    # Wallets
+    wallets: str
+    no_wallets: str
+    archived_title: str
+    no_archived: str
+    wallet_details: str
+    archived_mark: str
+    ask_name: str
+    ask_type: str
+    ask_currency: str
+    ask_opening_balance: str
+    bad_amount: str
+    wallet_created: str
+
+    # Categories
+    categories: str
+
+    # Everything else
+    cancelled: str
+    not_understood: str
+    outdated_button: str
+    unexpected_error: str
+
+    wallet_types: Mapping[WalletType, str]
+    category_names: Mapping[C, str]
+    errors: Mapping[type[DomainError], str]
+    commands: Mapping[str, str]
+
+
+UK = Texts(
+    menu_wallets="👛 Гаманці",
+    menu_categories="🗂 Категорії",
+    menu_language="🌐 Мова",
+    add_wallet="➕ Додати гаманець",
+    archived_wallets="🗄 Архів ({count})",
+    archive="🗄 В архів",
+    restore="↩️ Повернути",
+    back="« Назад",
+    cancel="Скасувати",
+    zero_balance="Почати з нуля",
+    welcome=(
         "Привіт! Я hroshyky, записник витрат.\n\n"
-        "Поки що я вмію лише вітатися. Гаманці й запис витрат з'являться наступними."
+        "Почніть із гаманця: додайте картку або готівку й вкажіть, скільки там зараз."
     ),
-    "en": (
+    welcome_back="З поверненням! Оберіть, що зробити.",
+    invite_only="Поки що бот працює лише за запрошенням. Відкрийте його за посиланням-запрошенням.",
+    press_start="Щоб почати, надішліть /start.",
+    choose_language="Оберіть мову:",
+    language_changed="Готово, тепер я пишу українською.",
+    wallets="Ваші гаманці:",
+    no_wallets="Гаманців ще немає. Додайте перший.",
+    archived_title="Гаманці в архіві:",
+    no_archived="В архіві порожньо.",
+    wallet_details="{wallet}\n\nБаланс: {balance}",
+    archived_mark="В архіві",
+    ask_name="Як назвати гаманець? Наприклад: Tatra, Mono, Готівка.",
+    ask_type="Що це за гаманець?",
+    ask_currency="У якій він валюті?",
+    ask_opening_balance="Скільки там зараз? Наприклад: 1250,50. Борг пишіть зі знаком мінус.",
+    bad_amount="Не можу прочитати суму. Напишіть число, наприклад 1250,50.",
+    wallet_created="Гаманець додано.",
+    categories="Ваші категорії:",
+    cancelled="Скасовано.",
+    not_understood="Не розумію. Скористайтеся кнопками внизу.",
+    outdated_button="Ця кнопка вже не діє. Відкрийте меню ще раз.",
+    unexpected_error="Щось пішло не так. Спробуйте ще раз.",
+    wallet_types={
+        WalletType.CARD: "💳 Картка",
+        WalletType.CASH: "💵 Готівка",
+        WalletType.OTHER: "👛 Інше",
+    },
+    category_names={
+        C.GROCERIES: "🛒 Продукти",
+        C.VEGETABLES: "Овочі",
+        C.FRUIT: "Фрукти",
+        C.MEAT_AND_FISH: "М'ясо й риба",
+        C.DAIRY: "Молочне",
+        C.BREAD: "Хліб і випічка",
+        C.SWEETS: "Солодке",
+        C.DRINKS: "Напої",
+        C.DRUGSTORE: "🧴 Дрогерія",
+        C.HOUSEHOLD: "🏠 Для дому",
+        C.EATING_OUT: "🍽 Кафе й ресторани",
+        C.CLOTHES: "👕 Одяг",
+        C.HOUSING: "🔑 Житло й комунальні",
+        C.SUBSCRIPTIONS: "📱 Зв'язок і підписки",
+        C.TRANSPORT: "🚌 Транспорт",
+        C.HEALTH: "💊 Здоров'я",
+        C.LEISURE: "🎬 Дозвілля",
+        C.OTHER: "📦 Інше",
+    },
+    errors={
+        WalletNotFoundError: "Такого гаманця немає.",
+        WalletNameTakenError: "Гаманець із такою назвою вже є. Оберіть іншу назву.",
+        InvalidWalletNameError: f"Назва має містити від 1 до {NAME_MAX_LENGTH} символів.",
+    },
+    commands={
+        "wallets": "Гаманці",
+        "categories": "Категорії",
+        "language": "Мова",
+        "cancel": "Скасувати поточну дію",
+    },
+)
+
+EN = Texts(
+    menu_wallets="👛 Wallets",
+    menu_categories="🗂 Categories",
+    menu_language="🌐 Language",
+    add_wallet="➕ Add a wallet",
+    archived_wallets="🗄 Archive ({count})",
+    archive="🗄 Archive",
+    restore="↩️ Restore",
+    back="« Back",
+    cancel="Cancel",
+    zero_balance="Start from zero",
+    welcome=(
         "Hi! I'm hroshyky, an expense tracker.\n\n"
-        "For now I can only say hello. Wallets and expenses are coming next."
+        "Start with a wallet: add a card or cash and tell me how much is there now."
     ),
-}
+    welcome_back="Welcome back! Choose what to do.",
+    invite_only="The bot is invite-only for now. Please open it with your invitation link.",
+    press_start="Send /start to begin.",
+    choose_language="Choose a language:",
+    language_changed="Done, I'll write in English now.",
+    wallets="Your wallets:",
+    no_wallets="You have no wallets yet. Add the first one.",
+    archived_title="Archived wallets:",
+    no_archived="The archive is empty.",
+    wallet_details="{wallet}\n\nBalance: {balance}",
+    archived_mark="Archived",
+    ask_name="What should the wallet be called? For example: Tatra, Mono, Cash.",
+    ask_type="What kind of wallet is it?",
+    ask_currency="Which currency is it in?",
+    ask_opening_balance="How much is there now? For example: 1250,50. Use a minus for debt.",
+    bad_amount="I can't read that amount. Send a number, for example 1250,50.",
+    wallet_created="Wallet added.",
+    categories="Your categories:",
+    cancelled="Cancelled.",
+    not_understood="I don't understand. Use the buttons below.",
+    outdated_button="This button no longer works. Open the menu again.",
+    unexpected_error="Something went wrong. Please try again.",
+    wallet_types={
+        WalletType.CARD: "💳 Card",
+        WalletType.CASH: "💵 Cash",
+        WalletType.OTHER: "👛 Other",
+    },
+    category_names={
+        C.GROCERIES: "🛒 Groceries",
+        C.VEGETABLES: "Vegetables",
+        C.FRUIT: "Fruit",
+        C.MEAT_AND_FISH: "Meat and fish",
+        C.DAIRY: "Dairy",
+        C.BREAD: "Bread and pastry",
+        C.SWEETS: "Sweets",
+        C.DRINKS: "Drinks",
+        C.DRUGSTORE: "🧴 Drugstore",
+        C.HOUSEHOLD: "🏠 Household",
+        C.EATING_OUT: "🍽 Eating out",
+        C.CLOTHES: "👕 Clothes",
+        C.HOUSING: "🔑 Housing and utilities",
+        C.SUBSCRIPTIONS: "📱 Phone and subscriptions",
+        C.TRANSPORT: "🚌 Transport",
+        C.HEALTH: "💊 Health",
+        C.LEISURE: "🎬 Leisure",
+        C.OTHER: "📦 Other",
+    },
+    errors={
+        WalletNotFoundError: "There is no such wallet.",
+        WalletNameTakenError: "You already have a wallet with this name. Choose another one.",
+        InvalidWalletNameError: f"A name must be 1 to {NAME_MAX_LENGTH} characters long.",
+    },
+    commands={
+        "wallets": "Wallets",
+        "categories": "Categories",
+        "language": "Language",
+        "cancel": "Cancel the current action",
+    },
+)
 
-
-def pick(texts: dict[str, str], language_code: str | None) -> str:
-    """Choose by the Telegram app language: Ukrainian for `uk`, English for anything else."""
-    language = (language_code or "").split("-")[0].lower()
-    return texts.get(language, texts["en"])
+TEXTS: Mapping[Language, Texts] = {Language.UK: UK, Language.EN: EN}
