@@ -44,10 +44,11 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
 ## Git
 
 - Branches: `feature/`, `fix/`, `chore/` or `refactor/`, then a short name: `feature/wallets`.
+  No part or step numbers.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
   `feat(bot): add wallet creation`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `ci`,
   `chore`. Scopes: `bot`, `api`, `worker`, `db`.
 - Commit in small steps: one logical change per commit, with its tests. Never one commit for a whole
   pull request.
-- Pull request titles use the same format.
+- Pull request titles are plain sentences without a type prefix or part number: `Add wallets`.
 - No links to Claude chats or sessions in pull requests or commit messages.
