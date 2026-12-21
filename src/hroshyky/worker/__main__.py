@@ -5,7 +5,6 @@ It has no jobs yet. Receipt lookups and daily exchange rates will run from this 
 
 import asyncio
 import logging
-import signal
 
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -13,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from hroshyky.core.config import Settings
 from hroshyky.core.database.engine import create_engine, ping
 from hroshyky.core.log import setup_logging
+from hroshyky.core.shutdown import stop_on_signal
 
 logger = logging.getLogger("hroshyky.worker")
 
@@ -36,11 +36,7 @@ async def run(engine: AsyncEngine, stop: asyncio.Event, interval: float = INTERV
 async def main() -> None:
     settings = Settings()
     setup_logging(settings.log_level)
-    stop = asyncio.Event()
-    loop = asyncio.get_running_loop()
-    for signal_number in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(signal_number, stop.set)
-
+    stop = stop_on_signal()
     engine = create_engine(settings)
     logger.info("Worker started")
     try:
