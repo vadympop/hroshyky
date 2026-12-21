@@ -5,6 +5,7 @@ import asyncio
 from alembic import context
 from sqlalchemy import Connection
 
+import hroshyky.domains.models  # noqa: F401  (registers every table)
 from hroshyky.core.config import Settings
 from hroshyky.core.database.base_model import Base
 from hroshyky.core.database.engine import create_engine

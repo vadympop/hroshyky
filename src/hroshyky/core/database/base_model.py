@@ -1,5 +1,14 @@
-from sqlalchemy import MetaData
-from sqlalchemy.orm import DeclarativeBase
+import datetime
+from decimal import Decimal
+from enum import StrEnum
+from typing import Annotated
+
+from sqlalchemy import BigInteger, DateTime, Enum, Identity, MetaData, Numeric, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+BigInt = Annotated[int, mapped_column(BigInteger)]
+BigIntPk = Annotated[int, mapped_column(BigInteger, Identity(always=True), primary_key=True)]
+Money = Annotated[Decimal, mapped_column(Numeric(14, 2))]
 
 
 class Base(DeclarativeBase):
@@ -13,3 +22,16 @@ class Base(DeclarativeBase):
             "pk": "pk_%(table_name)s",
         }
     )
+    type_annotation_map = {  # noqa: RUF012
+        datetime.datetime: DateTime(timezone=True),
+        # Stored as plain text, so a new value needs no change to a database type.
+        StrEnum: Enum(
+            StrEnum,
+            native_enum=False,
+            create_constraint=False,
+            length=32,
+            values_callable=lambda enum: [item.value for item in enum],
+        ),
+    }
+
+    created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
