@@ -8,6 +8,8 @@ from hroshyky.domains.categories.repository import CategoriesRepository
 from hroshyky.domains.categories.service import CategoriesService
 from hroshyky.domains.users.repository import UsersRepository
 from hroshyky.domains.users.service import UsersService
+from hroshyky.domains.wallets.repository import WalletsRepository
+from hroshyky.domains.wallets.service import WalletsService
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,6 +18,7 @@ class Services:
 
     users: UsersService
     categories: CategoriesService
+    wallets: WalletsService
 
     @classmethod
     def from_session(cls, session: AsyncSession) -> Services:
@@ -24,4 +27,5 @@ class Services:
         return cls(
             users=UsersService(UsersRepository(session), categories, uow),
             categories=CategoriesService(categories),
+            wallets=WalletsService(WalletsRepository(session), uow),
         )
