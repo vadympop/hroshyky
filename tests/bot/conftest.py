@@ -1,5 +1,6 @@
 import pytest
 from aiogram import Dispatcher
+from aiogram.fsm.storage.memory import MemoryStorage
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hroshyky.bot.dispatcher import create_dispatcher
@@ -11,7 +12,7 @@ from tests.bot.chat import Chat
 
 @pytest.fixture
 def dispatcher(session_factory: async_sessionmaker[AsyncSession]) -> Dispatcher:
-    return create_dispatcher(session_factory)
+    return create_dispatcher(session_factory, MemoryStorage())
 
 
 @pytest.fixture
