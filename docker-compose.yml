@@ -46,6 +46,12 @@ services:
       <<: *app-env
       BOT_TOKEN: ${BOT_TOKEN:?Set BOT_TOKEN in .env}
       SIGNUP_CODE: ${SIGNUP_CODE:-}
+      BOT_MODE: ${BOT_MODE:-webhook}
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      WEBHOOK_HOST: 0.0.0.0
+    ports:
+      # For the reverse proxy on this machine, which adds HTTPS.
+      - "127.0.0.1:8080:8080"
     depends_on: *after-migrations
 
   api:

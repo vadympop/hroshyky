@@ -1,11 +1,15 @@
 """Settings read from environment variables, or from `.env` during local development."""
 
 import re
-from typing import Literal
+from typing import Literal, Self
+from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
+
+# https://core.telegram.org/bots/api#setwebhook
+TELEGRAM_PORTS = (443, 80, 88, 8443)
 
 
 class Settings(BaseSettings):
@@ -40,9 +44,27 @@ class BotSettings(Settings):
     # When set, new users can only join with t.me/<bot>?start=<code>.
     signup_code: SecretStr = SecretStr("")
 
+    bot_mode: Literal["webhook", "polling"] = "webhook"
+    # The public address of the bot. Its path must reach the bot unchanged.
+    webhook_url: str = ""
+    webhook_host: str = "127.0.0.1"
+    webhook_port: int = 8080
+
     @field_validator("signup_code")
     @classmethod
     def _fits_a_telegram_link(cls, value: SecretStr) -> SecretStr:
         if re.fullmatch(r"[A-Za-z0-9_-]{0,64}", value.get_secret_value()) is None:
             raise ValueError("Use up to 64 letters, digits, _ and -")
         return value
+
+    @model_validator(mode="after")
+    def _webhook_has_an_address(self) -> Self:
+        if self.bot_mode == "webhook":
+            url = urlsplit(self.webhook_url)
+            if url.scheme != "https" or not url.hostname:
+                raise ValueError(
+                    "Set WEBHOOK_URL to a public https:// address, or BOT_MODE=polling"
+                )
+            if url.port not in (None, *TELEGRAM_PORTS):
+                raise ValueError(f"Telegram only sends webhooks to ports {TELEGRAM_PORTS}")
+        return self
