@@ -7,7 +7,7 @@ from typing import Any
 from aiogram import Bot, Dispatcher
 from aiogram.client.session.base import BaseSession
 from aiogram.enums import ChatType
-from aiogram.methods import AnswerCallbackQuery, EditMessageText, SendMessage, TelegramMethod
+from aiogram.methods import AnswerCallbackQuery, EditMessageText, GetMe, SendMessage, TelegramMethod
 from aiogram.types import (
     CallbackQuery,
     InlineKeyboardButton,
@@ -18,6 +18,8 @@ from aiogram.types import (
     User,
 )
 from aiogram.types import Chat as TelegramChat
+
+BOT_NAME = "hroshyky_test_bot"
 
 
 class RecordingSession(BaseSession):
@@ -34,6 +36,8 @@ class RecordingSession(BaseSession):
         self.calls.append(method)
         if self.error and not isinstance(method, AnswerCallbackQuery):
             raise self.error
+        if isinstance(method, GetMe):
+            return User(id=1, is_bot=True, first_name="hroshyky", username=BOT_NAME)
         return None
 
     async def stream_content(self, *args: Any, **kwargs: Any) -> AsyncGenerator[bytes]:
