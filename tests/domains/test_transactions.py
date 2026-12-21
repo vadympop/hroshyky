@@ -7,6 +7,7 @@ from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.exceptions import (
     InvalidAmountError,
     InvalidNoteError,
+    SameWalletError,
     TransactionNotFoundError,
 )
 from hroshyky.domains.transactions.service import today
@@ -57,6 +58,44 @@ async def test_expense_and_income_change_the_balance(services: Services, user: U
         wallet.id: Decimal("87.60"),
         untouched.id: Decimal("5.00"),
     }
+
+
+async def test_transfer_moves_money(services: Services, user: User) -> None:
+    card = await add_wallet(services, user)
+    cash = await add_wallet(services, user, "Cash", "0")
+
+    await services.transactions.transfer(user.id, card.id, cash.id, Decimal(40))
+
+    assert await services.wallets.balances(user.id) == {card.id: 60, cash.id: 40}
+
+
+async def test_transfer_between_currencies(services: Services, user: User) -> None:
+    tatra = await add_wallet(services, user)
+    mono = await add_wallet(services, user, "Mono", "0", Currency.UAH)
+
+    await services.transactions.transfer(user.id, tatra.id, mono.id, Decimal(10), Decimal("488.5"))
+
+    assert await services.wallets.balances(user.id) == {tatra.id: 90, mono.id: Decimal("488.50")}
+
+
+async def test_transfer_needs_two_wallets(services: Services, user: User) -> None:
+    wallet = await add_wallet(services, user)
+
+    with pytest.raises(SameWalletError):
+        await services.transactions.transfer(user.id, wallet.id, wallet.id, Decimal(1))
+
+
+@pytest.mark.parametrize("counted", ["23.40", "250", "-5"])
+async def test_adjusting_sets_the_balance(services: Services, user: User, counted: str) -> None:
+    wallet = await add_wallet(services, user)
+    await services.transactions.add_expense(user.id, wallet.id, Decimal(1))
+
+    adjustment = await services.transactions.adjust_balance(user.id, wallet.id, Decimal(counted))
+
+    assert adjustment is not None
+    assert adjustment.type is TransactionType.ADJUSTMENT
+    assert await balance(services, wallet) == Decimal(counted)
+    assert await services.transactions.adjust_balance(user.id, wallet.id, Decimal(counted)) is None
 
 
 async def test_deleting_gives_the_money_back(services: Services, user: User) -> None:

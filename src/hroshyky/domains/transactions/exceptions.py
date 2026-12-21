@@ -15,3 +15,7 @@ class InvalidDateError(DomainError):
 
 class InvalidNoteError(DomainError):
     pass
+
+
+class SameWalletError(DomainError):
+    """A transfer or a split needs two different wallets."""

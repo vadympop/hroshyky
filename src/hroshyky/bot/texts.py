@@ -15,6 +15,7 @@ from hroshyky.domains.transactions.exceptions import (
     InvalidAmountError,
     InvalidDateError,
     InvalidNoteError,
+    SameWalletError,
     TransactionNotFoundError,
 )
 from hroshyky.domains.transactions.models import NOTE_MAX_LENGTH
@@ -175,6 +176,7 @@ UK = Texts(
         WalletArchivedError: "Цей гаманець в архіві. Спершу поверніть його.",
         TransactionNotFoundError: "Такого запису вже немає.",
         InvalidAmountError: "Сума має бути більшою за нуль.",
+        SameWalletError: "Оберіть інший гаманець: цей уже використано.",
         InvalidDateError: "Дата не може бути в майбутньому.",
         InvalidNoteError: f"Нотатка має містити не більше {NOTE_MAX_LENGTH} символів.",
     },
@@ -271,6 +273,7 @@ EN = Texts(
         WalletArchivedError: "This wallet is archived. Restore it first.",
         TransactionNotFoundError: "This record no longer exists.",
         InvalidAmountError: "The amount must be more than zero.",
+        SameWalletError: "Choose another wallet: this one is already used.",
         InvalidDateError: "The date cannot be in the future.",
         InvalidNoteError: f"A note can have at most {NOTE_MAX_LENGTH} characters.",
     },

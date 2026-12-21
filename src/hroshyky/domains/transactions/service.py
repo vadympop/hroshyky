@@ -8,6 +8,7 @@ from hroshyky.domains.transactions.exceptions import (
     InvalidAmountError,
     InvalidDateError,
     InvalidNoteError,
+    SameWalletError,
     TransactionNotFoundError,
 )
 from hroshyky.domains.transactions.models import NOTE_MAX_LENGTH, Transaction, TransactionEntry
@@ -64,6 +65,54 @@ class TransactionsService:
     ) -> Transaction:
         return await self._add(TransactionType.INCOME, user_id, wallet_id, amount, note)
 
+    async def transfer(
+        self,
+        user_id: int,
+        source_id: int,
+        target_id: int,
+        amount: Decimal,
+        received: Decimal | None = None,
+    ) -> Transaction:
+        """Move money between two wallets of the user, today.
+
+        `received` is what arrives when the wallets have different currencies.
+        """
+        received = amount if received is None else received
+        self._check_amount(amount)
+        self._check_amount(received)
+        if source_id == target_id:
+            raise SameWalletError
+        source = await self._active_wallet(user_id, source_id)
+        target = await self._active_wallet(user_id, target_id)
+        return await self._save(
+            Transaction(
+                user_id=user_id,
+                type=TransactionType.TRANSFER,
+                date=today(),
+                entries=[
+                    TransactionEntry(user_id=user_id, wallet=source, amount=-amount),
+                    TransactionEntry(user_id=user_id, wallet=target, amount=received),
+                ],
+            )
+        )
+
+    async def adjust_balance(
+        self, user_id: int, wallet_id: int, balance: Decimal
+    ) -> Transaction | None:
+        """Make the balance what the user counted. Return `None` if it already is."""
+        wallet = await self._active_wallet(user_id, wallet_id)
+        difference = balance - (await self._wallets.balances(user_id))[wallet.id]
+        if not difference:
+            return None
+        return await self._save(
+            Transaction(
+                user_id=user_id,
+                type=TransactionType.ADJUSTMENT,
+                date=today(),
+                entries=[TransactionEntry(user_id=user_id, wallet=wallet, amount=difference)],
+            )
+        )
+
     async def delete(self, user_id: int, transaction_id: int) -> Transaction:
         """Delete for good. The wallets get their old balances back."""
         transaction = await self.get(user_id, transaction_id)
@@ -81,14 +130,18 @@ class TransactionsService:
         if type is TransactionType.EXPENSE and note:
             category = await self._transactions.last_category(user_id, note)
         signed = -amount if type is TransactionType.EXPENSE else amount
-        transaction = Transaction(
-            user_id=user_id,
-            type=type,
-            date=today(),
-            category=category,
-            note=note,
-            entries=[TransactionEntry(user_id=user_id, wallet=wallet, amount=signed)],
+        return await self._save(
+            Transaction(
+                user_id=user_id,
+                type=type,
+                date=today(),
+                category=category,
+                note=note,
+                entries=[TransactionEntry(user_id=user_id, wallet=wallet, amount=signed)],
+            )
         )
+
+    async def _save(self, transaction: Transaction) -> Transaction:
         async with self._uow:
             await self._transactions.add(transaction)
         return transaction
