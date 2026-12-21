@@ -39,6 +39,7 @@ class Texts:
     # Buttons
     menu_expense: str
     menu_income: str
+    menu_transfer: str
     menu_history: str
     menu_wallets: str
     menu_categories: str
@@ -111,6 +112,13 @@ class Texts:
     bad_date: str
     ask_note: str
 
+    # Transfers
+    transfer_needs_wallets: str
+    ask_source: str
+    ask_target: str
+    ask_transfer_amount: str
+    ask_received: str
+
     # Categories
     categories: str
 
@@ -135,6 +143,7 @@ class Texts:
 UK = Texts(
     menu_expense="➖ Витрата",
     menu_income="➕ Дохід",
+    menu_transfer="🔁 Переказ",
     menu_history="📋 Історія",
     menu_wallets="👛 Гаманці",
     menu_categories="🗂 Категорії",
@@ -207,6 +216,11 @@ UK = Texts(
     ask_date="Коли це було? Оберіть або напишіть дату, наприклад 21.12.",
     bad_date="Не можу прочитати дату. Напишіть день і місяць, наприклад 21.12.",
     ask_note="Напишіть нотатку.",
+    transfer_needs_wallets="Для переказу потрібні два гаманці. Додайте ще один у «Гаманцях».",
+    ask_source="З якого гаманця переказати? Зняття готівки з картки теж є переказом.",
+    ask_target="{source} → ? Оберіть, куди переказати.",
+    ask_transfer_amount="{source} → {target}. Скільки {currency} списано з {source}?",
+    ask_received="Скільки {currency} надійшло на {target}?",
     categories="Ваші категорії:",
     invitations=f"Кожне запрошення впускає одну людину й діє {LIFETIME.days} днів.",
     joined="Приєдналися:",
@@ -274,6 +288,7 @@ UK = Texts(
     commands={
         "expense": "Додати витрату",
         "income": "Додати дохід",
+        "transfer": "Переказ між гаманцями",
         "history": "Історія",
         "wallets": "Гаманці",
         "categories": "Категорії",
@@ -285,6 +300,7 @@ UK = Texts(
 EN = Texts(
     menu_expense="➖ Expense",
     menu_income="➕ Income",
+    menu_transfer="🔁 Transfer",
     menu_history="📋 History",
     menu_wallets="👛 Wallets",
     menu_categories="🗂 Categories",
@@ -357,6 +373,11 @@ EN = Texts(
     ask_date="When was it? Choose or type a date, for example 21.12.",
     bad_date="I can't read that date. Send a day and a month, for example 21.12.",
     ask_note="Send the note.",
+    transfer_needs_wallets="A transfer needs two wallets. Add another one in Wallets.",
+    ask_source="Which wallet does the money leave? Cash from an ATM is a transfer too.",
+    ask_target="{source} → ? Choose where the money goes.",
+    ask_transfer_amount="{source} → {target}. How much {currency} leaves {source}?",
+    ask_received="How much {currency} arrived in {target}?",
     categories="Your categories:",
     invitations=f"Each invitation lets one person in and works for {LIFETIME.days} days.",
     joined="Joined:",
@@ -424,6 +445,7 @@ EN = Texts(
     commands={
         "expense": "Add an expense",
         "income": "Add an income",
+        "transfer": "Transfer between wallets",
         "history": "History",
         "wallets": "Wallets",
         "categories": "Categories",

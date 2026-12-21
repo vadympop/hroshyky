@@ -10,6 +10,7 @@ from hroshyky.bot.handlers import (
     registration,
     start,
     transactions,
+    transfers,
     wallets,
 )
 
@@ -26,6 +27,7 @@ def create_router() -> Router:
         wallets.create_router(),
         invitations.create_router(),
         transactions.create_router(),
+        transfers.create_router(),
         entry.create_router(),
         fallback.create_router(),
     )
