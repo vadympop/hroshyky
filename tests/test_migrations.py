@@ -1,4 +1,4 @@
-from hroshyky.config import Settings
+from hroshyky.core.config import Settings
 from tests.conftest import alembic
 
 

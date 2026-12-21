@@ -5,8 +5,8 @@ import os
 import uvicorn
 
 from hroshyky.api.app import create_app
-from hroshyky.config import Settings
-from hroshyky.log import setup_logging
+from hroshyky.core.config import Settings
+from hroshyky.core.log import setup_logging
 
 
 def main() -> None:

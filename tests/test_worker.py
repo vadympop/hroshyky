@@ -3,8 +3,8 @@ import asyncio
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from hroshyky.config import Settings
-from hroshyky.db import create_engine
+from hroshyky.core.config import Settings
+from hroshyky.core.database.engine import create_engine
 from hroshyky.worker.__main__ import run
 
 

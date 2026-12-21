@@ -5,8 +5,9 @@ import asyncio
 from alembic import context
 from sqlalchemy import Connection
 
-from hroshyky.config import Settings
-from hroshyky.db import Base, create_engine
+from hroshyky.core.config import Settings
+from hroshyky.core.database.base_model import Base
+from hroshyky.core.database.engine import create_engine
 
 
 def run_sync(connection: Connection) -> None:

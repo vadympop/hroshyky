@@ -9,8 +9,8 @@ from fastapi import FastAPI, Response, status
 from pydantic import BaseModel
 from sqlalchemy.exc import SQLAlchemyError
 
-from hroshyky.config import Settings
-from hroshyky.db import create_engine, ping
+from hroshyky.core.config import Settings
+from hroshyky.core.database.engine import create_engine, ping
 
 logger = logging.getLogger(__name__)
 

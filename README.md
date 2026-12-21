@@ -23,7 +23,7 @@ Compose applies the migrations first, then starts the services. The API listens 
 | `src/hroshyky/bot` | Telegram bot (aiogram, long polling) |
 | `src/hroshyky/api` | HTTP API (FastAPI), only `/health` for now |
 | `src/hroshyky/worker` | Background jobs: receipt lookups and exchange rates will go here |
-| `src/hroshyky/config.py`, `db.py` | Settings and database access shared by all three |
+| `src/hroshyky/core` | Settings, logging and database access shared by all three |
 | `migrations` | Alembic migrations |
 
 ## Develop

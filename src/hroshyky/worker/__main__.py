@@ -10,9 +10,9 @@ import signal
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from hroshyky.config import Settings
-from hroshyky.db import create_engine, ping
-from hroshyky.log import setup_logging
+from hroshyky.core.config import Settings
+from hroshyky.core.database.engine import create_engine, ping
+from hroshyky.core.log import setup_logging
 
 logger = logging.getLogger("hroshyky.worker")
 

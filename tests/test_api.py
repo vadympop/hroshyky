@@ -1,7 +1,7 @@
 from httpx import ASGITransport, AsyncClient
 
 from hroshyky.api.app import create_app
-from hroshyky.config import Settings
+from hroshyky.core.config import Settings
 
 
 async def get_health(settings: Settings) -> tuple[int, dict[str, str]]:

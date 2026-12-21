@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from hroshyky.config import BotSettings, Settings
+from hroshyky.core.config import BotSettings, Settings
 
 
 def test_database_url_escapes_special_characters() -> None:

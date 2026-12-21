@@ -5,8 +5,8 @@ import asyncio
 from aiogram import Bot, Dispatcher
 
 from hroshyky.bot.handlers import create_router
-from hroshyky.config import BotSettings
-from hroshyky.log import setup_logging
+from hroshyky.core.config import BotSettings
+from hroshyky.core.log import setup_logging
 
 
 def create_dispatcher() -> Dispatcher:

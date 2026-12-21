@@ -9,8 +9,8 @@ import asyncpg
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from hroshyky.config import Settings
-from hroshyky.db import create_engine
+from hroshyky.core.config import Settings
+from hroshyky.core.database.engine import create_engine
 
 ROOT = Path(__file__).parent.parent
 TEST_DB = "hroshyky_test"
