@@ -52,6 +52,7 @@ class Texts:
     back: str
     cancel: str
     zero_balance: str
+    set_balance: str
     create_invitation: str
     cancel_invitation: str
     open_invitation: str
@@ -90,6 +91,9 @@ class Texts:
     ask_opening_balance: str
     bad_amount: str
     wallet_created: str
+    ask_balance: str
+    balance_changed: str
+    balance_was_right: str
 
     # Expenses and income
     ask_expense: str
@@ -156,6 +160,7 @@ UK = Texts(
     back="« Назад",
     cancel="Скасувати",
     zero_balance="Почати з нуля",
+    set_balance="⚖️ Уточнити баланс",
     create_invitation="➕ Створити запрошення",
     cancel_invitation="🚫 Скасувати запрошення",
     open_invitation="🔗 №{number}, діє до {date}",
@@ -194,6 +199,9 @@ UK = Texts(
     ask_opening_balance="Скільки там зараз? Наприклад: 1250,50. Борг пишіть зі знаком мінус.",
     bad_amount="Не можу прочитати суму. Напишіть число, наприклад 1250,50.",
     wallet_created="Гаманець додано.",
+    ask_balance="Скільки насправді зараз у гаманці {wallet}? Я запишу різницю як уточнення.",
+    balance_changed="Баланс уточнено.",
+    balance_was_right="Баланс уже був правильний.",
     ask_expense=(
         "Скільки ви витратили й на що? Наприклад: 12,50 обід.\n\n"
         "Гаманець можна дописати в кінці: 12,50 обід готівка."
@@ -313,6 +321,7 @@ EN = Texts(
     back="« Back",
     cancel="Cancel",
     zero_balance="Start from zero",
+    set_balance="⚖️ Correct the balance",
     create_invitation="➕ Create an invitation",
     cancel_invitation="🚫 Cancel the invitation",
     open_invitation="🔗 No. {number}, valid until {date}",
@@ -351,6 +360,9 @@ EN = Texts(
     ask_opening_balance="How much is there now? For example: 1250,50. Use a minus for debt.",
     bad_amount="I can't read that amount. Send a number, for example 1250,50.",
     wallet_created="Wallet added.",
+    ask_balance="How much is really in {wallet} now? I'll record the difference as a correction.",
+    balance_changed="Balance corrected.",
+    balance_was_right="The balance was already right.",
     ask_expense=(
         "How much did you spend, and on what? For example: 12,50 lunch.\n\n"
         "You can add the wallet at the end: 12,50 lunch cash."

@@ -6,11 +6,13 @@ from aiogram.filters import Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
+from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from hroshyky.bot.filters import Answer, MenuButton
 from hroshyky.bot.formatting import parse_money, wallet_details
 from hroshyky.bot.handlers.common import show
 from hroshyky.bot.keyboards import wallets as keyboards
+from hroshyky.bot.keyboards.common import with_cancel
 from hroshyky.bot.keyboards.wallets import OpenScreen, WalletAction, WalletButton, WalletsScreen
 from hroshyky.bot.texts import Texts
 from hroshyky.domains.services import Services
@@ -26,6 +28,10 @@ class NewWallet(StatesGroup):
     opening_balance = State()
 
 
+class SetBalance(StatesGroup):
+    balance = State()
+
+
 def create_router() -> Router:
     router = Router(name="wallets")
     message, callback = router.message, router.callback_query
@@ -38,6 +44,9 @@ def create_router() -> Router:
     callback.register(show_wallet, WalletButton.filter(F.action == WalletAction.VIEW))
     callback.register(archive, WalletButton.filter(F.action == WalletAction.ARCHIVE))
     callback.register(restore, WalletButton.filter(F.action == WalletAction.RESTORE))
+
+    callback.register(ask_balance, WalletButton.filter(F.action == WalletAction.SET_BALANCE))
+    message.register(set_balance, StateFilter(SetBalance.balance), Answer())
 
     callback.register(start_adding, OpenScreen.filter(F.screen == WalletsScreen.ADD))
     message.register(set_name, StateFilter(NewWallet.name), Answer())
@@ -105,6 +114,36 @@ async def restore(
 ) -> None:
     wallet = await services.wallets.restore(user.id, callback_data.wallet_id)
     await show_details(callback, wallet, services, t)
+
+
+async def ask_balance(
+    callback: CallbackQuery,
+    callback_data: WalletButton,
+    state: FSMContext,
+    services: Services,
+    user: User,
+    t: Texts,
+) -> None:
+    wallet = await services.wallets.get(user.id, callback_data.wallet_id)
+    await state.set_state(SetBalance.balance)
+    await state.set_data({"wallet_id": wallet.id})
+    question = t.ask_balance.format(wallet=wallet.name)
+    await show(callback, question, with_cancel(InlineKeyboardBuilder(), t))
+
+
+async def set_balance(
+    message: Message, state: FSMContext, services: Services, user: User, t: Texts
+) -> None:
+    balance = parse_money(message.text or "")
+    if balance is None:
+        await message.answer(t.bad_amount)
+        return
+    wallet_id = (await state.get_data())["wallet_id"]
+    adjustment = await services.transactions.adjust_balance(user.id, wallet_id, balance)
+    await state.clear()
+    wallet = await services.wallets.get(user.id, wallet_id)
+    title = t.balance_changed if adjustment else t.balance_was_right
+    await show_details(message, wallet, services, t, title)
 
 
 async def start_adding(callback: CallbackQuery, state: FSMContext, t: Texts) -> None:

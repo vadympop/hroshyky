@@ -47,6 +47,23 @@ async def test_balance_includes_transactions(chat: Chat, services: Services) -> 
     assert plain(details) == "💳 Mono\n\nBalance: 87,50 €"
 
 
+async def test_balance_can_be_corrected(chat: Chat) -> None:
+    await add_wallet(chat, "Pocket", "30")
+    [question] = await chat.tap(EN.set_balance)
+    assert question.startswith("How much is really in Pocket now?")
+    assert await chat.send("a bit") == [EN.bad_amount]
+    [answer] = await chat.send("23,40")
+    assert plain(answer) == "Balance corrected.\n\n💳 Pocket\n\nBalance: 23,40 €"
+
+    await chat.tap(EN.set_balance)
+    assert (await chat.send("23.4"))[0].startswith(EN.balance_was_right)
+
+    await chat.send("/history")
+    assert [plain(label).split("  ")[1:] for label in chat.labels] == [
+        ["-6,60 €", "⚖️ Balance correction"]
+    ]
+
+
 async def test_wallet_can_start_from_zero(chat: Chat) -> None:
     await chat.send("/wallets")
     await chat.tap(EN.add_wallet)

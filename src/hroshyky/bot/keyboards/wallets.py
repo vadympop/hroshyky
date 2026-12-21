@@ -27,6 +27,7 @@ class WalletAction(StrEnum):
     VIEW = "view"
     ARCHIVE = "archive"
     RESTORE = "restore"
+    SET_BALANCE = "set_balance"
 
 
 class WalletButton(CallbackData, prefix="wallet"):
@@ -86,6 +87,10 @@ def wallet(wallet: Wallet, t: Texts) -> InlineKeyboardMarkup:
         text, action, back = t.restore, WalletAction.RESTORE, WalletsScreen.ARCHIVED
     else:
         text, action, back = t.archive, WalletAction.ARCHIVE, WalletsScreen.ACTIVE
+        builder.button(
+            text=t.set_balance,
+            callback_data=WalletButton(action=WalletAction.SET_BALANCE, wallet_id=wallet.id),
+        )
     builder.button(text=text, callback_data=WalletButton(action=action, wallet_id=wallet.id))
     builder.button(text=t.back, callback_data=OpenScreen(screen=back))
     return InlineKeyboardMarkup(inline_keyboard=builder.adjust(1).export())
