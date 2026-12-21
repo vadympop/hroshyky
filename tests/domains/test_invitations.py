@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import delete, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from hroshyky.domains.categories.enums import DEFAULT_TREE
 from hroshyky.domains.invitations.exceptions import (
     InvalidInvitationError,
     InvitationNotFoundError,
@@ -81,6 +82,7 @@ async def test_simultaneous_taps_of_one_person_share_one_account(
     ids = await asyncio.gather(*(attempt(code) for code in codes * 2))
 
     assert len(set(ids)) == 1
+    assert len(await services.categories.get_tree(ids[0])) == len(DEFAULT_TREE)
     # The link that was not needed still works.
     assert len(await services.invitations.list_open(owner)) == 1
 

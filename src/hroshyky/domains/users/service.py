@@ -27,22 +27,6 @@ class UsersService:
     async def get_by_telegram_id(self, telegram_id: int) -> User | None:
         return await self._users.get_by_identity(IdentityProvider.TELEGRAM, str(telegram_id))
 
-    async def register_telegram(self, telegram_id: int, language: Language) -> User:
-        """Create an account with the default categories, or return the existing one."""
-        try:
-            async with self._uow:
-                user = await self._users.create(
-                    IdentityProvider.TELEGRAM, str(telegram_id), language
-                )
-                await self._categories.create_defaults(user.id)
-                return user
-        except IntegrityError:
-            # Two quick taps on Start: the other one has just created the account.
-            existing = await self.get_by_telegram_id(telegram_id)
-            if existing is None:
-                raise
-            return existing
-
     async def join_with_telegram(
         self, code: str, telegram_id: int, name: str, language: Language
     ) -> User:

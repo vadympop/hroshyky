@@ -37,6 +37,7 @@ class Texts:
     # Start and settings
     welcome: str
     welcome_back: str
+    became_owner: str
     invite_only: str
     press_start: str
     choose_language: str
@@ -87,6 +88,7 @@ UK = Texts(
         "Почніть із гаманця: додайте картку або готівку й вкажіть, скільки там зараз."
     ),
     welcome_back="З поверненням! Оберіть, що зробити.",
+    became_owner="Тепер ви власник бота й можете запрошувати людей.",
     invite_only="Поки що бот працює лише за запрошенням. Відкрийте його за посиланням-запрошенням.",
     press_start="Щоб почати, надішліть /start.",
     choose_language="Оберіть мову:",
@@ -168,6 +170,7 @@ EN = Texts(
         "Start with a wallet: add a card or cash and tell me how much is there now."
     ),
     welcome_back="Welcome back! Choose what to do.",
+    became_owner="You are now an owner of the bot and can invite people.",
     invite_only="The bot is invite-only for now. Please open it with your invitation link.",
     press_start="Send /start to begin.",
     choose_language="Choose a language:",

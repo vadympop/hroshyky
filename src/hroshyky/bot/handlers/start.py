@@ -1,10 +1,12 @@
 from aiogram import Router
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
 
 from hroshyky.bot.keyboards import menu
 from hroshyky.bot.texts import Texts
+from hroshyky.domains.services import Services
+from hroshyky.domains.users.models import User
 
 
 def create_router() -> Router:
@@ -14,9 +16,19 @@ def create_router() -> Router:
     return router
 
 
-async def start(message: Message, state: FSMContext, t: Texts) -> None:
+async def start(
+    message: Message,
+    command: CommandObject,
+    state: FSMContext,
+    services: Services,
+    user: User,
+    t: Texts,
+) -> None:
     await state.clear()
-    await message.answer(t.welcome_back, reply_markup=menu.main_menu(t))
+    # People who are in already may still open a link: the server's one makes them an owner.
+    promoted = await services.users.become_owner(user, command.args) if command.args else False
+    text = t.became_owner if promoted else t.welcome_back
+    await message.answer(text, reply_markup=menu.main_menu(t))
 
 
 async def cancel(message: Message, state: FSMContext, t: Texts) -> None:

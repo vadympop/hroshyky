@@ -37,8 +37,14 @@ bot token there: switching a bot to polling removes its webhook.
 
 ### New users
 
-New users join with the link `https://t.me/<your bot>?start=<SIGNUP_CODE>`. With an empty
-`SIGNUP_CODE`, anyone who finds the bot can create an account.
+Nobody can join without an invitation. Create the first one, for yourself, on the server:
+
+```sh
+docker compose exec bot python -m hroshyky.bot.owner_link
+```
+
+It prints a link that makes whoever opens it an owner, so do not share it. It also works for an
+account that already exists. Every link works once and expires after 7 days.
 
 ## Layout
 
