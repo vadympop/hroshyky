@@ -2,19 +2,23 @@
 
 Personal expense tracker with receipt scanning. A Telegram bot comes first, a web panel later.
 
-Status: skeleton. The bot answers `/start`; wallets and expenses are the next steps.
+Status: the bot has accounts, wallets in EUR and UAH, and default categories, in Ukrainian and
+English. Entering expenses is the next step.
 
 ## Run it
 
 You need Docker and a bot token from [@BotFather](https://t.me/BotFather).
 
 ```sh
-cp .env.example .env    # fill in BOT_TOKEN and DB_PASSWORD
+cp .env.example .env    # fill in BOT_TOKEN, DB_PASSWORD and SIGNUP_CODE
 docker compose up --build -d
 curl http://127.0.0.1:8000/health
 ```
 
 Compose applies the migrations first, then starts the services. The API listens on this machine only.
+
+New users join with the link `https://t.me/<your bot>?start=<SIGNUP_CODE>`. With an empty
+`SIGNUP_CODE`, anyone who finds the bot can create an account.
 
 ## Layout
 
@@ -23,7 +27,8 @@ Compose applies the migrations first, then starts the services. The API listens 
 | `src/hroshyky/bot` | Telegram bot (aiogram, long polling) |
 | `src/hroshyky/api` | HTTP API (FastAPI), only `/health` for now |
 | `src/hroshyky/worker` | Background jobs: receipt lookups and exchange rates will go here |
-| `src/hroshyky/core` | Settings, logging and database access shared by all three |
+| `src/hroshyky/domains` | Business rules and tables, one package each: users, wallets, categories |
+| `src/hroshyky/core` | Settings, logging and database access |
 | `migrations` | Alembic migrations |
 
 ## Develop

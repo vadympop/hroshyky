@@ -24,11 +24,19 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
 ## Architecture
 
 - `bot`, `api` and `worker` in `src/hroshyky` are three processes from one package. Keep them thin:
-  business rules go in shared modules that all three can import.
-- The bot calls the shared code directly, not through the HTTP API.
-- `config.py` holds all settings. Only the bot needs `BOT_TOKEN`, so it has its own `BotSettings`.
-- Models inherit from `Base` in `db.py`. When you add a module with models, import it in
-  `migrations/env.py`, or autogenerate will not see it.
+  business rules go in `domains`, which all three can import. `domains` never imports from them.
+- `domains/<name>` holds `models`, `repository`, `service`, `enums` and `exceptions`. Services own the
+  rules and transactions (`async with self._uow`); repositories only query and flush.
+- `Services.from_session(session)` in `domains/services.py` wires everything up. Add new services there.
+- Services raise subclasses of `DomainError`. Each needs a text in `Texts.errors`; the bot's
+  `ErrorsMiddleware` shows it.
+- `core` has settings, logging and the database. Only the bot needs `BOT_TOKEN`, so it has its own
+  `BotSettings`.
+- Models inherit from `Base` in `core/database`. Import each new models module in
+  `domains/models.py`, or Alembic autogenerate will not see it.
+- The bot calls the services directly, not through the HTTP API. Its handlers get `services`, `user`
+  and `t` (texts in the user's language) from `ContextMiddleware`.
+- Bot dialogs are aiogram states kept in memory, so a restart drops unfinished ones.
 
 ## Rules
 
