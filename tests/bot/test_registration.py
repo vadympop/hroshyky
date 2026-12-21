@@ -33,7 +33,7 @@ async def test_language_can_be_changed(chat: Chat) -> None:
     assert chat.menu == [UK.menu_wallets, UK.menu_categories, UK.menu_language]
 
     # The setting is saved, and buttons of the old keyboard keep working.
-    assert await chat.send(EN.menu_language) == [UK.choose_language]
+    assert await chat.send(EN.menu_wallets) == [UK.no_wallets]
 
 
 @pytest.mark.parametrize("text", ["/wallets", "hello", EN.menu_wallets, None])
