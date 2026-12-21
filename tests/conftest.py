@@ -1,0 +1,60 @@
+import asyncio
+import os
+import subprocess
+import sys
+from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
+
+import asyncpg
+import pytest
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from hroshyky.config import Settings
+from hroshyky.db import create_engine
+
+ROOT = Path(__file__).parent.parent
+TEST_DB = "hroshyky_test"
+
+
+def alembic(*args: str) -> subprocess.CompletedProcess[str]:
+    """Run Alembic the way a deployment does, but on the test database."""
+    return subprocess.run(  # noqa: S603
+        [sys.executable, "-m", "alembic", *args],
+        cwd=ROOT,
+        env={**os.environ, "DB_NAME": TEST_DB},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+async def _recreate_database(settings: Settings) -> None:
+    connection = await asyncpg.connect(
+        host=settings.db_host,
+        port=settings.db_port,
+        user=settings.db_user,
+        password=settings.db_password.get_secret_value(),
+        database="postgres",
+    )
+    try:
+        await connection.execute(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)")
+        await connection.execute(f"CREATE DATABASE {TEST_DB}")
+    finally:
+        await connection.close()
+
+
+@pytest.fixture(scope="session")
+def settings() -> Iterator[Settings]:
+    """Settings for a fresh, migrated `hroshyky_test`. The development database is not touched."""
+    base = Settings()
+    asyncio.run(_recreate_database(base))
+    result = alembic("upgrade", "head")
+    assert result.returncode == 0, result.stderr
+    yield base.model_copy(update={"db_name": TEST_DB})
+
+
+@pytest.fixture
+async def engine(settings: Settings) -> AsyncIterator[AsyncEngine]:
+    engine = create_engine(settings)
+    yield engine
+    await engine.dispose()
