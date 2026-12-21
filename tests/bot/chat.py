@@ -19,6 +19,8 @@ from aiogram.types import (
 )
 from aiogram.types import Chat as TelegramChat
 
+from hroshyky.bot.texts import EN
+
 BOT_NAME = "hroshyky_test_bot"
 
 
@@ -111,3 +113,19 @@ class Chat:
             elif isinstance(call, AnswerCallbackQuery) and call.text:
                 texts.append(call.text)
         return texts
+
+
+async def add_wallet(
+    chat: Chat, name: str, balance: str = "10", icon: str = "💳", currency: str = "EUR"
+) -> list[str]:
+    await chat.send("/wallets")
+    await chat.tap(EN.add_wallet)
+    await chat.send(name)
+    await chat.tap(icon)
+    await chat.tap(currency)
+    return await chat.send(balance)
+
+
+def plain(text: str) -> str:
+    """With ordinary spaces in amounts."""
+    return text.replace("\N{NO-BREAK SPACE}", " ")

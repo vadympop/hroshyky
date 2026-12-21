@@ -3,11 +3,13 @@ from aiogram import Router
 from hroshyky.bot.filters import IsRegistered
 from hroshyky.bot.handlers import (
     categories,
+    entry,
     fallback,
     invitations,
     language,
     registration,
     start,
+    transactions,
     wallets,
 )
 
@@ -23,6 +25,8 @@ def create_router() -> Router:
         categories.create_router(),
         wallets.create_router(),
         invitations.create_router(),
+        transactions.create_router(),
+        entry.create_router(),
         fallback.create_router(),
     )
 

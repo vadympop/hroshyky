@@ -10,21 +10,8 @@ from hroshyky.bot.texts import EN
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.models import User
 from hroshyky.domains.wallets.enums import Currency, WalletType
-from tests.bot.chat import Chat
+from tests.bot.chat import Chat, add_wallet, plain
 from tests.conftest import register
-
-
-async def add_wallet(chat: Chat, name: str, balance: str = "10") -> list[str]:
-    await chat.send("/wallets")
-    await chat.tap(EN.add_wallet)
-    await chat.send(name)
-    await chat.tap("💳")
-    await chat.tap("EUR")
-    return await chat.send(balance)
-
-
-def plain(text: str) -> str:
-    return text.replace("\N{NO-BREAK SPACE}", " ")
 
 
 async def test_new_user_creates_a_wallet_and_sees_its_balance(

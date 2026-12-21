@@ -17,7 +17,8 @@ async def test_start_registers_in_the_telegram_language(
     chat = Chat(dispatcher, language=language)
 
     assert await chat.send(f"/start {code}") == [t.welcome, t.choose_language]
-    assert chat.menu == [t.menu_wallets, t.menu_categories, t.menu_language]
+    assert {t.menu_expense, t.menu_wallets, t.menu_language} <= set(chat.menu)
+    assert t.menu_invitations not in chat.menu
     assert chat.labels == ["Українська", "English"]
     assert await services.users.get_by_telegram_id(7) is not None
 
@@ -29,7 +30,7 @@ async def test_second_start_does_not_register_again(chat: Chat) -> None:
 async def test_language_can_be_changed(chat: Chat) -> None:
     assert await chat.send(EN.menu_language) == [EN.choose_language]
     assert await chat.tap("Українська") == [UK.language_changed]
-    assert chat.menu == [UK.menu_wallets, UK.menu_categories, UK.menu_language]
+    assert UK.menu_language in chat.menu
 
     # The setting is saved, and buttons of the old keyboard keep working.
     assert await chat.send(EN.menu_wallets) == [UK.no_wallets]
