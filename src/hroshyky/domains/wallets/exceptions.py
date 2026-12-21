@@ -5,6 +5,10 @@ class WalletNotFoundError(DomainError):
     pass
 
 
+class WalletArchivedError(DomainError):
+    pass
+
+
 class WalletNameTakenError(DomainError):
     pass
 

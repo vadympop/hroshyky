@@ -11,10 +11,18 @@ from hroshyky.domains.invitations.exceptions import (
     OwnerOnlyError,
 )
 from hroshyky.domains.invitations.service import LIFETIME
+from hroshyky.domains.transactions.exceptions import (
+    InvalidAmountError,
+    InvalidDateError,
+    InvalidNoteError,
+    TransactionNotFoundError,
+)
+from hroshyky.domains.transactions.models import NOTE_MAX_LENGTH
 from hroshyky.domains.users.enums import Language
 from hroshyky.domains.wallets.enums import WalletType
 from hroshyky.domains.wallets.exceptions import (
     InvalidWalletNameError,
+    WalletArchivedError,
     WalletNameTakenError,
     WalletNotFoundError,
 )
@@ -164,6 +172,11 @@ UK = Texts(
         ),
         InvitationNotFoundError: "Це запрошення вже використали, скасували або минув його строк.",
         OwnerOnlyError: "Запрошувати людей може лише власник бота.",
+        WalletArchivedError: "Цей гаманець в архіві. Спершу поверніть його.",
+        TransactionNotFoundError: "Такого запису вже немає.",
+        InvalidAmountError: "Сума має бути більшою за нуль.",
+        InvalidDateError: "Дата не може бути в майбутньому.",
+        InvalidNoteError: f"Нотатка має містити не більше {NOTE_MAX_LENGTH} символів.",
     },
     commands={
         "wallets": "Гаманці",
@@ -255,6 +268,11 @@ EN = Texts(
         ),
         InvitationNotFoundError: "This invitation was already used, cancelled or has expired.",
         OwnerOnlyError: "Only the owner of the bot can invite people.",
+        WalletArchivedError: "This wallet is archived. Restore it first.",
+        TransactionNotFoundError: "This record no longer exists.",
+        InvalidAmountError: "The amount must be more than zero.",
+        InvalidDateError: "The date cannot be in the future.",
+        InvalidNoteError: f"A note can have at most {NOTE_MAX_LENGTH} characters.",
     },
     commands={
         "wallets": "Wallets",

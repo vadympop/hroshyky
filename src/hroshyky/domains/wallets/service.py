@@ -33,6 +33,10 @@ class WalletsService:
     async def list_archived(self, user_id: int) -> list[Wallet]:
         return [w for w in await self._wallets.list_for_user(user_id) if w.is_archived]
 
+    async def balances(self, user_id: int) -> dict[int, Decimal]:
+        """What is in each of the user's wallets now, by wallet ID."""
+        return await self._wallets.balances(user_id)
+
     async def check_name(self, user_id: int, name: str) -> str:
         """Return the cleaned name, or raise if the user cannot give it to a wallet."""
         name = " ".join(name.split())
