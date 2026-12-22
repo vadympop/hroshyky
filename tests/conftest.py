@@ -13,9 +13,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from hroshyky.core.config import Settings
 from hroshyky.core.database.engine import create_engine, create_session_factory
 from hroshyky.domains.bills.ekasa import Ekasa
+from hroshyky.domains.rates.nbu import Nbu
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.enums import Language
 from hroshyky.domains.users.models import User
+from tests.rates import FakeNbu
 from tests.receipts import FakeEkasa
 
 ROOT = Path(__file__).parent.parent
@@ -70,7 +72,7 @@ async def engine(settings: Settings) -> AsyncIterator[AsyncEngine]:
 async def session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
     """Sessions on empty tables."""
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE users RESTART IDENTITY CASCADE"))
+        await connection.execute(text("TRUNCATE users, exchange_rates RESTART IDENTITY CASCADE"))
     return create_session_factory(engine)
 
 
@@ -85,6 +87,14 @@ def ekasa(monkeypatch: pytest.MonkeyPatch) -> FakeEkasa:
     """No test talks to the real one."""
     fake = FakeEkasa()
     monkeypatch.setattr(Ekasa, "find", lambda _, code: fake.find(code))
+    return fake
+
+
+@pytest.fixture(autouse=True)
+def nbu(monkeypatch: pytest.MonkeyPatch) -> FakeNbu:
+    """No test talks to the real one."""
+    fake = FakeNbu()
+    monkeypatch.setattr(Nbu, "find", lambda _, first, last: fake.find(first, last))
     return fake
 
 

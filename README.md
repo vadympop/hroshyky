@@ -3,7 +3,7 @@
 Personal expense tracker with receipt scanning. A Telegram bot comes first, a web panel later.
 
 Status: the bot records expenses, income and transfers in EUR and UAH wallets, in Ukrainian and
-English, and reads Slovak receipts by their QR code. People join by invitation.
+English, reads Slovak receipts by their QR code and sums up each month. People join by invitation.
 
 ## Run it
 
@@ -16,6 +16,8 @@ curl http://127.0.0.1:8000/health
 ```
 
 Compose applies the migrations first, then starts the services. The API listens on this machine only.
+
+For a server, with HTTPS and daily encrypted backups, follow [deploy/README.md](deploy/README.md).
 
 ### Webhook or polling
 
@@ -75,6 +77,16 @@ often, and the bot writes when the receipt appears. The total can be entered in 
 eKasa has no official interface for programs. It is known to block an address for a while after
 about 100 lookups, and all users of one server share its address.
 
+### Monthly summary
+
+📊 Summary shows what was spent and received in a month, in euros, and how the spending divides between
+categories. The current month is compared with the same days of the month before. Transfers and balance
+corrections do not count.
+
+Hryvnias are converted at the official rate of the National Bank of Ukraine for the day of the record.
+The worker looks the rate up within a minute and keeps it with the record, so an old month never changes.
+Imported expenses keep the value in euros that the file gives.
+
 ### Importing old expenses
 
 The bot can import one particular Excel layout, the one its owner used before: a sheet for each month,
@@ -91,10 +103,11 @@ again imports only its new rows, and `/import` can delete everything that was im
 | --- | --- |
 | `src/hroshyky/bot` | Telegram bot (aiogram, webhook or long polling) |
 | `src/hroshyky/api` | HTTP API (FastAPI), only `/health` for now |
-| `src/hroshyky/worker` | Background jobs: retries receipt lookups; exchange rates will go here |
-| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories, transactions, bills, imports |
+| `src/hroshyky/worker` | Background jobs: retries receipt lookups, fills in exchange rates |
+| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories, transactions, bills, imports, rates, summaries |
 | `src/hroshyky/core` | Settings, logging and database access |
 | `migrations` | Alembic migrations |
+| `deploy` | What only a server needs: HTTPS, backups and how to install them |
 
 ## Develop
 

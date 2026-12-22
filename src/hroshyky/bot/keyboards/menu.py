@@ -16,15 +16,14 @@ class LanguageChoice(CallbackData, prefix="language"):
 
 
 def main_menu(user: User, t: Texts) -> ReplyKeyboardMarkup:
-    last_row = [KeyboardButton(text=t.menu_language)]
-    if user.is_owner:
-        last_row.insert(0, KeyboardButton(text=t.menu_invitations))
+    owner_row = [KeyboardButton(text=t.menu_invitations)] if user.is_owner else []
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text=t.menu_expense), KeyboardButton(text=t.menu_income)],
             [KeyboardButton(text=t.menu_transfer), KeyboardButton(text=t.menu_history)],
-            [KeyboardButton(text=t.menu_wallets), KeyboardButton(text=t.menu_categories)],
-            last_row,
+            [KeyboardButton(text=t.menu_summary), KeyboardButton(text=t.menu_wallets)],
+            [KeyboardButton(text=t.menu_categories), KeyboardButton(text=t.menu_language)],
+            *([owner_row] if owner_row else []),
         ],
         resize_keyboard=True,
         is_persistent=True,

@@ -68,6 +68,12 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
   lookups in tests. The `ekasa` fixture in `tests/conftest.py` replaces it.
 - `domains/imports` reads the owner's old spreadsheet. An import moves the opening balances, so that
   today's balances stay; `imported_rows` has a key for each row, so that none is imported twice.
+- Every entry in hryvnias gets the euro rate of its day in `eur_rate`. The worker fills it in from the
+  National Bank of Ukraine (`domains/rates`); until then it is empty. Whatever changes the date or the
+  currency of an entry clears it. Tests use the `nbu` fixture instead of the bank.
+- `domains/summaries` has no tables. It counts in euros and rounds only when the bot writes them.
+- `deploy` has the backups and the setup of a server. `deploy/backup/test.sh` makes a backup and
+  restores it; run it after a change there. It needs Docker.
 - The bot saves an expense at once and offers corrections after it, so there are no drafts.
 
 ## Rules

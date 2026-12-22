@@ -1,0 +1,4 @@
+# Gets the certificate for the domain by itself and renews it.
+{$DOMAIN} {
+	reverse_proxy bot:8080
+}

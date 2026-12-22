@@ -9,6 +9,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 BigInt = Annotated[int, mapped_column(BigInteger)]
 BigIntPk = Annotated[int, mapped_column(BigInteger, Identity(always=True), primary_key=True)]
 Money = Annotated[Decimal, mapped_column(Numeric(14, 2))]
+Rate = Annotated[Decimal, mapped_column(Numeric(16, 6))]
 
 
 class Base(DeclarativeBase):

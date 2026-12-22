@@ -49,6 +49,7 @@ class Texts:
     menu_income: str
     menu_transfer: str
     menu_history: str
+    menu_summary: str
     menu_wallets: str
     menu_categories: str
     menu_language: str
@@ -124,6 +125,16 @@ class Texts:
     bad_date: str
     ask_note: str
 
+    # Summary
+    no_summary: str
+    spent: str
+    received: str
+    spent_more: str
+    spent_less: str
+    spent_the_same: str
+    summary_without_rate: str
+    summary_rates: str
+
     # Receipts
     show_items: str
     enter_total: str
@@ -181,6 +192,8 @@ class Texts:
     outdated_button: str
     unexpected_error: str
 
+    # As they are written in the middle of a sentence.
+    months: Mapping[int, str]
     wallet_types: Mapping[WalletType, str]
     transaction_types: Mapping[TransactionType, str]
     units: Mapping[Unit, str]
@@ -195,6 +208,7 @@ UK = Texts(
     menu_income="➕ Дохід",
     menu_transfer="🔁 Переказ",
     menu_history="📋 Історія",
+    menu_summary="📊 Підсумок",
     menu_wallets="👛 Гаманці",
     menu_categories="🗂 Категорії",
     menu_language="🌐 Мова",
@@ -271,6 +285,14 @@ UK = Texts(
     ask_date="Коли це було? Оберіть або напишіть дату, наприклад 21.12.",
     bad_date="Не можу прочитати дату. Напишіть день і місяць, наприклад 21.12.",
     ask_note="Напишіть нотатку.",
+    no_summary="Витрат і доходів немає.",
+    spent="➖ Витрачено: {amount}",
+    received="➕ Отримано: {amount}",
+    spent_more="🔺 На {percent} більше, ніж за {month} ({amount})",
+    spent_less="🔻 На {percent} менше, ніж за {month} ({amount})",
+    spent_the_same="Приблизно стільки ж, як за {month} ({amount})",
+    summary_without_rate="⚠️ Не враховано, бо курсу ще немає: {amount}",
+    summary_rates="Гривні перераховано в євро за курсом дня, коли їх витрачено чи отримано.",
     show_items="🧾 Товари",
     enter_total="💶 Ввести суму зараз",
     cancel_lookup="🚫 Не шукати",
@@ -351,6 +373,20 @@ UK = Texts(
     ),
     outdated_button="Ця кнопка вже не діє. Відкрийте меню ще раз.",
     unexpected_error="Щось пішло не так. Спробуйте ще раз.",
+    months={
+        1: "січень",
+        2: "лютий",
+        3: "березень",
+        4: "квітень",
+        5: "травень",
+        6: "червень",
+        7: "липень",
+        8: "серпень",
+        9: "вересень",
+        10: "жовтень",
+        11: "листопад",
+        12: "грудень",
+    },
     wallet_types={
         WalletType.CARD: "💳 Картка",
         WalletType.CASH: "💵 Готівка",
@@ -421,6 +457,7 @@ UK = Texts(
         "income": "Додати дохід",
         "transfer": "Переказ між гаманцями",
         "history": "Історія",
+        "summary": "Підсумок місяця",
         "wallets": "Гаманці",
         "categories": "Категорії",
         "import": "Імпорт витрат з Excel",
@@ -434,6 +471,7 @@ EN = Texts(
     menu_income="➕ Income",
     menu_transfer="🔁 Transfer",
     menu_history="📋 History",
+    menu_summary="📊 Summary",
     menu_wallets="👛 Wallets",
     menu_categories="🗂 Categories",
     menu_language="🌐 Language",
@@ -511,6 +549,14 @@ EN = Texts(
     ask_date="When was it? Choose or type a date, for example 21.12.",
     bad_date="I can't read that date. Send a day and a month, for example 21.12.",
     ask_note="Send the note.",
+    no_summary="No expenses and no income.",
+    spent="➖ Spent: {amount}",
+    received="➕ Received: {amount}",
+    spent_more="🔺 {percent} more than in {month} ({amount})",
+    spent_less="🔻 {percent} less than in {month} ({amount})",
+    spent_the_same="About the same as in {month} ({amount})",
+    summary_without_rate="⚠️ Not counted, because the rate is not known yet: {amount}",
+    summary_rates="Hryvnias are converted at the rate of the day they were spent or received.",
     show_items="🧾 Items",
     enter_total="💶 Enter the total now",
     cancel_lookup="🚫 Stop looking",
@@ -594,6 +640,20 @@ EN = Texts(
     ),
     outdated_button="This button no longer works. Open the menu again.",
     unexpected_error="Something went wrong. Please try again.",
+    months={
+        1: "January",
+        2: "February",
+        3: "March",
+        4: "April",
+        5: "May",
+        6: "June",
+        7: "July",
+        8: "August",
+        9: "September",
+        10: "October",
+        11: "November",
+        12: "December",
+    },
     wallet_types={
         WalletType.CARD: "💳 Card",
         WalletType.CASH: "💵 Cash",
@@ -664,6 +724,7 @@ EN = Texts(
         "income": "Add an income",
         "transfer": "Transfer between wallets",
         "history": "History",
+        "summary": "Summary of the month",
         "wallets": "Wallets",
         "categories": "Categories",
         "import": "Import expenses from Excel",

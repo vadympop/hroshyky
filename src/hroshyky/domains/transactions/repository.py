@@ -1,3 +1,5 @@
+import datetime
+
 from sqlalchemy import func, select
 
 from hroshyky.core.database.repository import UserOwnedRepository
@@ -19,6 +21,18 @@ class TransactionsRepository(UserOwnedRepository[Transaction]):
             limit=limit,
             offset=offset,
         )
+
+    async def list_between(
+        self, user_id: int, first: datetime.date, last: datetime.date
+    ) -> list[Transaction]:
+        return await self.get_many(user_id, Transaction.date.between(first, last))
+
+    async def first_date(self, user_id: int) -> datetime.date | None:
+        """The day of the oldest transaction."""
+        day: datetime.date | None = await self._session.scalar(
+            select(func.min(Transaction.date)).where(Transaction.user_id == user_id)
+        )
+        return day
 
     async def last_wallet(self, user_id: int, currency: Currency | None) -> Wallet | None:
         """The active wallet of the latest expense or income, optionally in one currency.

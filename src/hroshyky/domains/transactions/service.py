@@ -138,6 +138,8 @@ class TransactionsService:
             raise InvalidDateError
         async with self._uow:
             transaction.date = date
+            for entry in transaction.entries:
+                entry.eur_rate = None  # Another day has another rate.
         return transaction
 
     async def set_note(self, user_id: int, transaction_id: int, note: str) -> Transaction:
@@ -169,6 +171,8 @@ class TransactionsService:
         first = transaction.entries[0]
         async with self._uow:
             first.amount = transaction.total.copy_sign(first.amount)
+            if wallet.currency is not first.wallet.currency:
+                first.eur_rate = None
             first.wallet = wallet
             del transaction.entries[1:]
         return transaction
@@ -189,7 +193,11 @@ class TransactionsService:
             raise SplitAmountError
         async with self._uow:
             first.amount += amount
-            expense.entries.append(TransactionEntry(user_id=user_id, wallet=wallet, amount=-amount))
+            expense.entries.append(
+                TransactionEntry(
+                    user_id=user_id, wallet=wallet, amount=-amount, eur_rate=first.eur_rate
+                )
+            )
         return expense
 
     async def delete(self, user_id: int, transaction_id: int) -> Transaction:
