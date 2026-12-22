@@ -21,7 +21,7 @@ from hroshyky.bot.keyboards.transactions import (
     WalletChoice,
 )
 from hroshyky.bot.utils.filters import Answer, MenuButton
-from hroshyky.bot.utils.formatting import parse_date, parse_money, transaction_details
+from hroshyky.bot.utils.formatting import bill_items, parse_date, parse_money, transaction_details
 from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.categories.exceptions import CategoryNotFoundError
 from hroshyky.domains.services import Services
@@ -58,6 +58,7 @@ def create_router() -> Router:
         (TransactionAction.DATE, ask_date),
         (TransactionAction.NOTE, ask_note),
         (TransactionAction.REMOVE_NOTE, remove_note),
+        (TransactionAction.ITEMS, show_items),
         (TransactionAction.DELETE, delete),
     ):
         callback.register(handler, TransactionButton.filter(F.action == action))
@@ -260,6 +261,20 @@ async def remove_note(
     await state.clear()
     transaction = await services.transactions.set_note(user.id, callback_data.transaction_id, "")
     await _show_transaction(callback, transaction, t)
+
+
+async def show_items(
+    callback: CallbackQuery,
+    callback_data: TransactionButton,
+    state: FSMContext,
+    services: Services,
+    user: User,
+    t: Texts,
+) -> None:
+    await state.clear()
+    transaction = await services.transactions.get(user.id, callback_data.transaction_id)
+    items = bill_items(transaction.bill, t) if transaction.bill else ""
+    await _ask(callback, transaction, items, keyboards.back(transaction, t), t)
 
 
 async def delete(

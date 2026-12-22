@@ -7,13 +7,11 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from hroshyky.bot.handlers.common import show
-from hroshyky.bot.keyboards import transactions as keyboards
+from hroshyky.bot.handlers.common import saved_transaction, show
 from hroshyky.bot.keyboards import wallets as wallet_keyboards
 from hroshyky.bot.keyboards.common import with_cancel
 from hroshyky.bot.utils.entry_line import parse_entry, take_wallet
 from hroshyky.bot.utils.filters import Answer, MenuButton
-from hroshyky.bot.utils.formatting import transaction_details
 from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.services import Services
 from hroshyky.domains.transactions.enums import TransactionType
@@ -113,16 +111,7 @@ async def _add(
         )
     await state.clear()
 
-    text = f"{t.saved}\n\n{transaction_details(transaction, t)}"
-    if type is TransactionType.EXPENSE and transaction.category is None:
-        tree = await services.categories.get_tree(user.id)
-        await show(
-            message,
-            f"{text}\n\n{t.ask_category}",
-            keyboards.categories(transaction, tree, t),
-        )
-    else:
-        await show(message, text, keyboards.transaction(transaction, t))
+    await show(message, *await saved_transaction(t.saved, transaction, services, t))
 
 
 async def _ask_for_wallet(message: Message, services: Services, user: User, t: Texts) -> None:

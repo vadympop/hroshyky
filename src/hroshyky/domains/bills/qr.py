@@ -18,6 +18,8 @@ import zxingcpp
 from numpy.typing import NDArray
 from PIL import Image, ImageOps
 
+from hroshyky.domains.bills.receipt import ReceiptCode
+
 type Gray = NDArray[np.uint8]
 type Floats = NDArray[np.floating[Any]]
 
@@ -32,21 +34,24 @@ FINDER = 7  # The side of a corner square, in modules.
 TIME_LIMIT = 8.0  # Seconds.
 
 
-def read_qr_codes(photo: bytes) -> list[str]:
-    """The texts of the QR codes in a photo. Slow, so keep it out of the event loop."""
+def find_receipt_code(photo: bytes) -> ReceiptCode | None:
+    """Look for the code of a receipt in a photo. Slow, so keep it out of the event loop."""
+    # Some receipts have a second QR code, with an advertisement for example.
+    codes = (ReceiptCode.find(text) for text in _read_qr_codes(photo))
+    return next((code for code in codes if code is not None), None)
+
+
+def _read_qr_codes(photo: bytes) -> Iterator[str]:
     image = _open(photo)
     if image is None:
-        return []
-    if found := _decode(image):
-        return found
+        return
+    yield from _decode(image)
     deadline = time.monotonic() + TIME_LIMIT
     for turns in range(4):
         for modules in _flat_pictures(np.ascontiguousarray(np.rot90(image, turns))):
-            if found := _decode(modules):
-                return found
+            yield from _decode(modules)
             if time.monotonic() > deadline:
-                return []
-    return []
+                return
 
 
 def _open(photo: bytes) -> Gray | None:

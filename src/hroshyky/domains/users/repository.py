@@ -14,6 +14,17 @@ class UsersRepository(BaseRepository[User]):
         )
         return user
 
+    async def get(self, user_id: int) -> User | None:
+        return await self._session.get(User, user_id)
+
+    async def get_external_id(self, user_id: int, provider: IdentityProvider) -> str | None:
+        external_id: str | None = await self._session.scalar(
+            select(UserIdentity.external_id).where(
+                UserIdentity.user_id == user_id, UserIdentity.provider == provider
+            )
+        )
+        return external_id
+
     async def create(
         self, provider: IdentityProvider, external_id: str, language: Language
     ) -> User:

@@ -5,6 +5,7 @@ import re
 from decimal import Decimal
 
 from hroshyky.bot.utils.texts import Texts
+from hroshyky.domains.bills.models import Bill, BillItem
 from hroshyky.domains.categories.models import Category
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.models import Transaction
@@ -19,6 +20,8 @@ WALLET_ICONS = {WalletType.CARD: "💳", WalletType.CASH: "💵", WalletType.OTH
 _AMOUNT = re.compile(r"([+-]?[0-9]{1,12})(?:[.,]([0-9]{1,2}))?")
 _DATE = re.compile(r"([0-9]{1,2})[./]([0-9]{1,2})(?:[./]([0-9]{4}|[0-9]{2}))?\.?")
 _LABEL_LENGTH = 40
+# Telegram takes 4096 characters in a message, and the items are not alone in it.
+_ITEMS_LENGTH = 3000
 
 
 def format_date(date: datetime.date) -> str:
@@ -100,7 +103,40 @@ def transaction_details(transaction: Transaction, t: Texts) -> str:
     lines.append(f"📅 {format_date(transaction.date)}")
     if transaction.note:
         lines.append(f"📝 {transaction.note}")
+    if transaction.bill:
+        lines += _bill_summary(transaction.bill, transaction, t)
     return "\n".join(lines)
+
+
+def bill_items(bill: Bill, t: Texts) -> str:
+    """Everything that was bought, one thing in a line."""
+    lines = [_bill_item(item, t) for item in bill.items]
+    length = 0
+    for index, line in enumerate(lines):
+        length += len(line) + 1
+        if length > _ITEMS_LENGTH:
+            lines[index:] = [t.items_more.format(count=len(lines) - index)]
+            break
+    return "\n".join(lines)
+
+
+def _bill_summary(bill: Bill, transaction: Transaction, t: Texts) -> list[str]:
+    lines = [t.items_count.format(count=len(bill.items))] if bill.items else []
+    # The user has changed the amount, or had entered it before the receipt was found.
+    if transaction.currency is Currency.EUR and abs(bill.total) != transaction.total:
+        lines.append(t.receipt_total.format(total=format_money(bill.total, Currency.EUR)))
+    return lines
+
+
+def _bill_item(item: BillItem, t: Texts) -> str:
+    quantity = ""
+    if item.quantity != 1:
+        number = f"{item.quantity.normalize():f}".replace(".", ",")
+        quantity = f", {number}{NBSP}{t.units[item.unit]}"
+    line = f"• {item.name}{quantity}: {format_money(item.total, Currency.EUR)}"
+    if item.discount:
+        line += f" ({t.item_discount.format(amount=format_money(item.discount, Currency.EUR))})"
+    return line
 
 
 def transaction_label(transaction: Transaction, today: datetime.date, t: Texts) -> str:

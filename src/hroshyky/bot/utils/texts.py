@@ -4,6 +4,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from hroshyky.core.exceptions import DomainError
+from hroshyky.domains.bills.enums import Unit
+from hroshyky.domains.bills.exceptions import (
+    EmptyReceiptError,
+    LookupNotFoundError,
+    NoEuroWalletError,
+)
 from hroshyky.domains.categories.enums import DefaultCategory as C
 from hroshyky.domains.categories.exceptions import CategoryNotFoundError
 from hroshyky.domains.invitations.exceptions import (
@@ -116,6 +122,25 @@ class Texts:
     bad_date: str
     ask_note: str
 
+    # Receipts
+    show_items: str
+    enter_total: str
+    cancel_lookup: str
+    items_count: str
+    items_more: str
+    item_discount: str
+    receipt_total: str
+    no_receipt_code: str
+    photo_too_large: str
+    receipt_already_saved: str
+    receipt_not_found: str
+    receipt_unavailable: str
+    check_typed_code: str
+    ask_receipt_total: str
+    lookup_cancelled: str
+    receipt_found_later: str
+    receipt_never_found: str
+
     # Transfers
     transfer_needs_wallets: str
     ask_source: str
@@ -139,6 +164,7 @@ class Texts:
 
     wallet_types: Mapping[WalletType, str]
     transaction_types: Mapping[TransactionType, str]
+    units: Mapping[Unit, str]
     category_names: Mapping[C, str]
     errors: Mapping[type[DomainError], str]
     commands: Mapping[str, str]
@@ -179,7 +205,7 @@ UK = Texts(
     welcome=(
         "Привіт! Я hroshyky, записник витрат.\n\n"
         "Почніть із гаманця: додайте картку або готівку й вкажіть, скільки там зараз. "
-        "Потім просто надсилайте витрати, наприклад: 12,50 обід."
+        "Потім просто надсилайте витрати, наприклад: 12,50 обід, або фото QR-коду з чека."
     ),
     welcome_back="З поверненням! Оберіть, що зробити.",
     became_owner="Тепер ви власник бота й можете запрошувати людей.",
@@ -204,7 +230,8 @@ UK = Texts(
     balance_was_right="Баланс уже був правильний.",
     ask_expense=(
         "Скільки ви витратили й на що? Наприклад: 12,50 обід.\n\n"
-        "Гаманець можна дописати в кінці: 12,50 обід готівка."
+        "Гаманець можна дописати в кінці: 12,50 обід готівка.\n\n"
+        "Для чека досить фото його QR-коду."
     ),
     ask_income="Скільки ви отримали й звідки? Наприклад: 900 зарплата.",
     bad_entry="Не можу прочитати суму. Почніть із числа, наприклад: 12,50 обід.",
@@ -224,6 +251,37 @@ UK = Texts(
     ask_date="Коли це було? Оберіть або напишіть дату, наприклад 21.12.",
     bad_date="Не можу прочитати дату. Напишіть день і місяць, наприклад 21.12.",
     ask_note="Напишіть нотатку.",
+    show_items="🧾 Товари",
+    enter_total="💶 Ввести суму зараз",
+    cancel_lookup="🚫 Не шукати",
+    items_count="🧾 Товарів у чеку: {count}",
+    items_more="… і ще {count}",
+    item_discount="знижка {amount}",
+    receipt_total="⚠️ У чеку інша сума: {total}",
+    no_receipt_code=(
+        "Не бачу на фото QR-коду чека eKasa. Розрівняйте чек, сфотографуйте код ближче "
+        "або надішліть те саме фото як файл.\n\n"
+        "Можна й написати код чека: він надрукований біля QR-коду після «UID» "
+        "і починається з O-."
+    ),
+    photo_too_large="Файл завеликий. Telegram віддає мені лише файли до 20 МБ.",
+    receipt_already_saved="Цей чек уже записано",
+    receipt_not_found=(
+        "🕓 Цього чека в eKasa ще немає. Каса може передати його протягом 96 годин. "
+        "Я перевірятиму чотири дні й напишу, коли він з'явиться."
+    ),
+    receipt_unavailable=(
+        "🕓 eKasa зараз не відповідає. Я спробую ще раз пізніше й напишу, коли отримаю чек."
+    ),
+    check_typed_code="Звірте код із чеком: якщо в ньому помилка, чек не знайдеться.",
+    ask_receipt_total="Яка сума в чеку? Товари я додам, коли чек з'явиться в eKasa.",
+    lookup_cancelled="Більше не шукаю цей чек.",
+    receipt_found_later="🧾 Чек з'явився в eKasa",
+    receipt_never_found=(
+        "Чек, який ви надіслали {date}, за чотири дні так і не з'явився в eKasa, "
+        "тож я припиняю пошук. Якщо цієї витрати немає в «Історії», додайте її вручну, "
+        "наприклад: 12,50 Lidl."
+    ),
     transfer_needs_wallets="Для переказу потрібні два гаманці. Додайте ще один у «Гаманцях».",
     ask_source="З якого гаманця переказати? Зняття готівки з картки теж є переказом.",
     ask_target="{source} → ? Оберіть, куди переказати.",
@@ -253,6 +311,7 @@ UK = Texts(
         TransactionType.TRANSFER: "🔁 Переказ",
         TransactionType.ADJUSTMENT: "⚖️ Уточнення балансу",
     },
+    units={Unit.PIECE: "шт.", Unit.KILOGRAM: "кг"},
     category_names={
         C.GROCERIES: "🛒 Продукти",
         C.VEGETABLES: "Овочі",
@@ -291,6 +350,9 @@ UK = Texts(
         SplitAmountError: "Інші гаманці мають платити менше, ніж уся сума витрати.",
         CategoryNotFoundError: "Такої категорії немає.",
         InvalidDateError: "Дата не може бути в майбутньому чи раніше 2000 року.",
+        NoEuroWalletError: "Чеки eKasa в євро. Спершу додайте гаманець у євро в «Гаманцях».",
+        EmptyReceiptError: "Сума цього чека дорівнює нулю, тож записувати нічого.",
+        LookupNotFoundError: "Цей чек уже не в пошуку. Можливо, він є в «Історії».",
         InvalidNoteError: f"Нотатка має містити не більше {NOTE_MAX_LENGTH} символів.",
     },
     commands={
@@ -340,7 +402,8 @@ EN = Texts(
     welcome=(
         "Hi! I'm hroshyky, an expense tracker.\n\n"
         "Start with a wallet: add a card or cash and tell me how much is there now. "
-        "Then just send your expenses, for example: 12,50 lunch."
+        "Then just send your expenses, for example: 12,50 lunch, or a photo of the QR code on a "
+        "receipt."
     ),
     welcome_back="Welcome back! Choose what to do.",
     became_owner="You are now an owner of the bot and can invite people.",
@@ -365,7 +428,8 @@ EN = Texts(
     balance_was_right="The balance was already right.",
     ask_expense=(
         "How much did you spend, and on what? For example: 12,50 lunch.\n\n"
-        "You can add the wallet at the end: 12,50 lunch cash."
+        "You can add the wallet at the end: 12,50 lunch cash.\n\n"
+        "For a receipt, a photo of its QR code is enough."
     ),
     ask_income="How much did you get, and what for? For example: 900 salary.",
     bad_entry="I can't read the amount. Start with a number, for example: 12,50 lunch.",
@@ -385,6 +449,40 @@ EN = Texts(
     ask_date="When was it? Choose or type a date, for example 21.12.",
     bad_date="I can't read that date. Send a day and a month, for example 21.12.",
     ask_note="Send the note.",
+    show_items="🧾 Items",
+    enter_total="💶 Enter the total now",
+    cancel_lookup="🚫 Stop looking",
+    items_count="🧾 Items on the receipt: {count}",
+    items_more="… and {count} more",
+    item_discount="discount {amount}",
+    receipt_total="⚠️ The receipt has another total: {total}",
+    no_receipt_code=(
+        "I can't see the QR code of an eKasa receipt in this photo. Flatten the receipt, take "
+        "the photo closer to the code, or send the same photo as a file.\n\n"
+        "You can also type the code of the receipt: it is printed near the QR code after “UID” "
+        "and starts with O-."
+    ),
+    photo_too_large="The file is too large. Telegram only gives me files of up to 20 MB.",
+    receipt_already_saved="This receipt is already saved",
+    receipt_not_found=(
+        "🕓 eKasa does not have this receipt yet. A shop can take up to 96 hours to report it. "
+        "I'll keep checking for four days and write to you when it appears."
+    ),
+    receipt_unavailable=(
+        "🕓 eKasa is not answering now. I'll try again later and write to you when I get the "
+        "receipt."
+    ),
+    check_typed_code="Compare the code with the receipt: one with a typo will never be found.",
+    ask_receipt_total=(
+        "What is the total of the receipt? I'll add the items when eKasa has the receipt."
+    ),
+    lookup_cancelled="I'm not looking for this receipt any more.",
+    receipt_found_later="🧾 The receipt is in eKasa now",
+    receipt_never_found=(
+        "The receipt you sent on {date} did not appear in eKasa in four days, so I've stopped "
+        "looking for it. If the expense is not in History, add it by hand, for example: "
+        "12,50 Lidl."
+    ),
     transfer_needs_wallets="A transfer needs two wallets. Add another one in Wallets.",
     ask_source="Which wallet does the money leave? Cash from an ATM is a transfer too.",
     ask_target="{source} → ? Choose where the money goes.",
@@ -414,6 +512,7 @@ EN = Texts(
         TransactionType.TRANSFER: "🔁 Transfer",
         TransactionType.ADJUSTMENT: "⚖️ Balance correction",
     },
+    units={Unit.PIECE: "pcs", Unit.KILOGRAM: "kg"},
     category_names={
         C.GROCERIES: "🛒 Groceries",
         C.VEGETABLES: "Vegetables",
@@ -452,6 +551,9 @@ EN = Texts(
         SplitAmountError: "The other wallets must pay less than the whole expense.",
         CategoryNotFoundError: "There is no such category.",
         InvalidDateError: "The date cannot be in the future or before the year 2000.",
+        NoEuroWalletError: "eKasa receipts are in euros. Add a wallet in euros in Wallets first.",
+        EmptyReceiptError: "This receipt adds up to zero, so there is nothing to save.",
+        LookupNotFoundError: "I'm no longer looking for this receipt. It may be in History.",
         InvalidNoteError: f"A note can have at most {NOTE_MAX_LENGTH} characters.",
     },
     commands={

@@ -23,6 +23,7 @@ class TransactionAction(StrEnum):
     DATE = "date"
     NOTE = "note"
     REMOVE_NOTE = "remove_note"
+    ITEMS = "items"
     DELETE = "delete"
 
 
@@ -85,13 +86,16 @@ def transaction(transaction: Transaction, t: Texts) -> InlineKeyboardMarkup:
         TransactionAction.SPLIT: t.split,
         TransactionAction.DATE: t.edit_date,
         TransactionAction.NOTE: t.edit_note,
+        TransactionAction.ITEMS: t.show_items,
         TransactionAction.DELETE: t.delete,
     }
+    has_items = transaction.bill is not None and transaction.bill.items
     builder = InlineKeyboardBuilder()
     for action in (
         *_EDITS[transaction.type],
         TransactionAction.DATE,
         TransactionAction.NOTE,
+        *([TransactionAction.ITEMS] if has_items else []),
         TransactionAction.DELETE,
     ):
         _add_action(builder, labels[action], action, transaction)

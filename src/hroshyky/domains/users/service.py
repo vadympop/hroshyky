@@ -27,6 +27,12 @@ class UsersService:
     async def get_by_telegram_id(self, telegram_id: int) -> User | None:
         return await self._users.get_by_identity(IdentityProvider.TELEGRAM, str(telegram_id))
 
+    async def get_with_telegram_id(self, user_id: int) -> tuple[User, int] | None:
+        """Whom to write to in Telegram, or `None` if the account has no Telegram login."""
+        user = await self._users.get(user_id)
+        telegram_id = await self._users.get_external_id(user_id, IdentityProvider.TELEGRAM)
+        return (user, int(telegram_id)) if user and telegram_id else None
+
     async def join_with_telegram(
         self, code: str, telegram_id: int, name: str, language: Language
     ) -> User:

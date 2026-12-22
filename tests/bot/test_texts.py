@@ -7,6 +7,7 @@ import pytest
 from hroshyky.bot.utils.texts import EN, TEXTS, UK, Texts
 from hroshyky.core.exceptions import DomainError
 from hroshyky.domains import services  # noqa: F401 - loads every domain and its errors
+from hroshyky.domains.bills.enums import Unit
 from hroshyky.domains.categories.enums import DefaultCategory
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.users.enums import Language
@@ -37,6 +38,7 @@ def test_languages_match(field: str) -> None:
 
 def test_everything_has_a_name() -> None:
     assert set(EN.category_names) == set(DefaultCategory)
+    assert set(EN.units) == set(Unit)
     assert set(EN.wallet_types) == set(WalletType)
     assert set(EN.transaction_types) == set(TransactionType)
     assert set(EN.errors) == set(DomainError.__subclasses__())
