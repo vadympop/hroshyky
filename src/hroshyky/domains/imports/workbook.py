@@ -33,6 +33,9 @@ _CENT = Decimal("0.01")
 # The total written by hand can differ a little from the sum of the items.
 _SAME_PURCHASE = Decimal("0.25")
 
+# A date further from the month of its sheet is a typing mistake.
+_NEARBY = datetime.timedelta(days=62)
+
 _MONTHS = (
     "січень", "лютий", "березень", "квітень", "травень", "червень",
     "липень", "серпень", "вересень", "жовтень", "листопад", "грудень",
@@ -372,7 +375,7 @@ class _SheetReader:
             text = f"{_text(name)}: {date:%d.%m.%Y} → {swapped:%d.%m.%Y}"
             self._review.append((ReviewReason.DATE_SWAPPED, cell, text))
             return swapped
-        return date
+        return date if abs(date - self.first_day) <= _NEARBY else None
 
     def _key(self, *parts: object) -> str:
         """Tells whether a row was imported before. Equal rows of a month are numbered."""

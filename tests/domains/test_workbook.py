@@ -168,6 +168,14 @@ def test_a_date_in_another_month_stays() -> None:
     assert read(spreadsheet(purchases=purchases)).purchases[0].date == datetime.date(2025, 1, 31)
 
 
+def test_a_date_far_from_its_month_is_a_mistake() -> None:
+    other: list[list[Cell]] = [*OTHER, [day(20, year=2055), "Чай", 1.0]]
+
+    assert reviews(spreadsheet(other=other)) == [
+        (ReviewReason.NOT_READ, "J13", "20.03.2055 · Чай · 1")
+    ]
+
+
 def test_other_layouts_are_refused() -> None:
     with pytest.raises(UnreadableFileError):
         read_workbook(spreadsheet(title="Budget"))
