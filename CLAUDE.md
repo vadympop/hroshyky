@@ -28,8 +28,11 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
 
 - `bot`, `api` and `worker` in `src/hroshyky` are three processes from one package. Keep them thin:
   business rules go in `domains`, which all three can import. `domains` never imports from them.
-- `domains/<name>` holds `models`, `repository`, `service`, `enums` and `exceptions`. Services own the
-  rules and transactions (`async with self._uow`); repositories only query and flush.
+- `domains/<name>` holds `models`, `repository`, `service`, `enums`, `exceptions` and `consts`. Services
+  own the rules and transactions (`async with self._uow`); repositories only query and flush.
+- Constants go in the `consts.py` of their package, typed with `Final`: `domains/<name>`, `core`,
+  `worker`, and `bot/utils` for the whole bot. Only patterns, and tables built from other code of a
+  module, stay in that module.
 - Repositories inherit `add`, `add_many` and `delete` from `BaseRepository` in
   `core/database/repository.py`. Tables with a `user_id` inherit from `UserOwned`, and their
   repositories get `get` and `get_many` from `UserOwnedRepository`.
