@@ -6,7 +6,7 @@ from aiogram import Dispatcher
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from aiogram.methods import AnswerCallbackQuery, GetMe
 
-from hroshyky.bot.texts import EN
+from hroshyky.bot.utils.texts import EN
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.models import User
 from hroshyky.domains.wallets.enums import Currency, WalletType

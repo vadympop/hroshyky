@@ -6,7 +6,7 @@ from aiogram.types import CallbackQuery, Message
 from hroshyky.bot.handlers.common import show
 from hroshyky.bot.keyboards import menu
 from hroshyky.bot.keyboards.common import CancelButton
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.models import User
 

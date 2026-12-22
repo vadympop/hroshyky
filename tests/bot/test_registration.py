@@ -2,7 +2,7 @@ import pytest
 from aiogram import Dispatcher
 from aiogram.enums import ChatType
 
-from hroshyky.bot.texts import EN, UK, Texts
+from hroshyky.bot.utils.texts import EN, UK, Texts
 from hroshyky.domains.invitations.exceptions import InvalidInvitationError
 from hroshyky.domains.services import Services
 from tests.bot.chat import Chat

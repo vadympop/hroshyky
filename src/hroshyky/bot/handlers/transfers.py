@@ -7,14 +7,14 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from hroshyky.bot.filters import Answer, MenuButton
-from hroshyky.bot.formatting import parse_money, transaction_details
 from hroshyky.bot.handlers.common import show
 from hroshyky.bot.keyboards import transactions as transaction_keyboards
 from hroshyky.bot.keyboards import transfers as keyboards
 from hroshyky.bot.keyboards.common import with_cancel
 from hroshyky.bot.keyboards.transfers import TransferChoice, TransferSide
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.filters import Answer, MenuButton
+from hroshyky.bot.utils.formatting import parse_money, transaction_details
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.services import Services
 from hroshyky.domains.transactions.exceptions import InvalidAmountError
 from hroshyky.domains.users.models import User

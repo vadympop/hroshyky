@@ -1,6 +1,5 @@
 from aiogram import Router
 
-from hroshyky.bot.filters import IsRegistered
 from hroshyky.bot.handlers import (
     categories,
     entry,
@@ -13,6 +12,7 @@ from hroshyky.bot.handlers import (
     transfers,
     wallets,
 )
+from hroshyky.bot.utils.filters import IsRegistered
 
 
 def create_router() -> Router:

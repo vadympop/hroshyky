@@ -1,4 +1,4 @@
-from hroshyky.bot.texts import EN
+from hroshyky.bot.utils.texts import EN
 from tests.bot.chat import Chat
 
 

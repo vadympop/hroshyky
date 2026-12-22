@@ -3,7 +3,7 @@ import datetime
 import pytest
 from aiogram import Dispatcher
 
-from hroshyky.bot.texts import EN, UK
+from hroshyky.bot.utils.texts import EN, UK
 from hroshyky.domains.services import Services
 from hroshyky.domains.transactions.service import today
 from tests.bot.chat import Chat, add_wallet, plain

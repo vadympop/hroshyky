@@ -7,7 +7,7 @@ from aiogram.types import Chat, TelegramObject
 from aiogram.types import User as TelegramUser
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hroshyky.bot.texts import TEXTS
+from hroshyky.bot.utils.texts import TEXTS
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.enums import Language
 

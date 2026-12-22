@@ -6,7 +6,7 @@ from aiogram import BaseMiddleware
 from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
 from aiogram.types import CallbackQuery, Message, TelegramObject
 
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.core.exceptions import DomainError
 
 logger = logging.getLogger(__name__)

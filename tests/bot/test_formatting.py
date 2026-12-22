@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from hroshyky.bot.formatting import format_money, parse_date, parse_money
+from hroshyky.bot.utils.formatting import format_money, parse_date, parse_money
 from hroshyky.domains.wallets.enums import Currency
 
 

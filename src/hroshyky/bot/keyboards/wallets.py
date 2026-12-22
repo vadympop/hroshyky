@@ -6,9 +6,9 @@ from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from hroshyky.bot.formatting import SYMBOLS, format_money, wallet_title
 from hroshyky.bot.keyboards.common import with_cancel
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.formatting import SYMBOLS, format_money, wallet_title
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.wallets.enums import Currency, WalletType
 from hroshyky.domains.wallets.models import Wallet
 

@@ -3,7 +3,7 @@ from dataclasses import fields
 from aiogram.filters import Filter
 from aiogram.types import CallbackQuery, Message
 
-from hroshyky.bot.texts import TEXTS, Texts
+from hroshyky.bot.utils.texts import TEXTS, Texts
 from hroshyky.domains.users.models import User
 
 

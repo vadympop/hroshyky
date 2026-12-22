@@ -9,7 +9,7 @@ from aiogram import Bot, Dispatcher
 from aiohttp import web
 
 from hroshyky.bot.dispatcher import create_dispatcher
-from hroshyky.bot.storage import create_storage
+from hroshyky.bot.utils.storage import create_storage
 from hroshyky.bot.webhook import create_webhook_app
 from hroshyky.core.config import BotSettings
 from hroshyky.core.database.engine import create_engine, create_session_factory
