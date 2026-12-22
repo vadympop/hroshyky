@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from hroshyky.core.exceptions import DomainError
 from hroshyky.domains.categories.enums import DefaultCategory as C
 from hroshyky.domains.categories.exceptions import CategoryNotFoundError
+from hroshyky.domains.imports.exceptions import NoExchangeRateError, UnreadableFileError
 from hroshyky.domains.invitations.exceptions import (
     InvalidInvitationError,
     InvitationNotFoundError,
@@ -292,6 +293,11 @@ UK = Texts(
         CategoryNotFoundError: "Такої категорії немає.",
         InvalidDateError: "Дата не може бути в майбутньому чи раніше 2000 року.",
         InvalidNoteError: f"Нотатка має містити не більше {NOTE_MAX_LENGTH} символів.",
+        UnreadableFileError: (
+            "Не можу прочитати цей файл. Мені потрібна таблиця витрат у форматі .xlsx, "
+            "де кожен аркуш — це місяць із заголовком на зразок «Витрати 2025 Січень»."
+        ),
+        NoExchangeRateError: "У файлі немає курсу євро. Оберіть гаманець у євро.",
     },
     commands={
         "expense": "Додати витрату",
@@ -453,6 +459,11 @@ EN = Texts(
         CategoryNotFoundError: "There is no such category.",
         InvalidDateError: "The date cannot be in the future or before the year 2000.",
         InvalidNoteError: f"A note can have at most {NOTE_MAX_LENGTH} characters.",
+        UnreadableFileError: (
+            "I can't read this file. I need the .xlsx spreadsheet of expenses, where each sheet "
+            "is a month with a title like «Витрати 2025 Січень»."
+        ),
+        NoExchangeRateError: "The file has no euro rate. Choose a wallet in euros.",
     },
     commands={
         "expense": "Add an expense",

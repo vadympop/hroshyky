@@ -6,6 +6,8 @@ import hroshyky.domains.models  # noqa: F401  (registers every table)
 from hroshyky.core.database.uow import UoW
 from hroshyky.domains.categories.repository import CategoriesRepository
 from hroshyky.domains.categories.service import CategoriesService
+from hroshyky.domains.imports.repository import ImportsRepository
+from hroshyky.domains.imports.service import ImportsService
 from hroshyky.domains.invitations.repository import InvitationsRepository
 from hroshyky.domains.invitations.service import InvitationsService
 from hroshyky.domains.transactions.repository import TransactionsRepository
@@ -25,6 +27,7 @@ class Services:
     wallets: WalletsService
     invitations: InvitationsService
     transactions: TransactionsService
+    imports: ImportsService
 
     @classmethod
     def from_session(cls, session: AsyncSession) -> Services:
@@ -40,4 +43,5 @@ class Services:
             transactions=TransactionsService(
                 TransactionsRepository(session), wallets, categories, uow
             ),
+            imports=ImportsService(ImportsRepository(session), wallets, categories, uow),
         )
