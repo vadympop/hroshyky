@@ -16,6 +16,7 @@ from hroshyky.domains.invitations.service import InvitationsService
 from hroshyky.domains.rates.nbu import Nbu
 from hroshyky.domains.rates.repository import RatesRepository
 from hroshyky.domains.rates.service import RatesService
+from hroshyky.domains.summaries.service import SummariesService
 from hroshyky.domains.transactions.repository import TransactionsRepository
 from hroshyky.domains.transactions.service import TransactionsService
 from hroshyky.domains.users.repository import UsersRepository
@@ -36,6 +37,7 @@ class Services:
     bills: BillsService
     imports: ImportsService
     rates: RatesService
+    summaries: SummariesService
 
     @classmethod
     def from_session(cls, session: AsyncSession) -> Services:
@@ -43,9 +45,8 @@ class Services:
         categories = CategoriesRepository(session)
         invitations = InvitationsRepository(session)
         wallets = WalletsRepository(session)
-        transactions = TransactionsService(
-            TransactionsRepository(session), wallets, categories, uow
-        )
+        transactions_repository = TransactionsRepository(session)
+        transactions = TransactionsService(transactions_repository, wallets, categories, uow)
         return cls(
             users=UsersService(UsersRepository(session), categories, invitations, uow),
             categories=CategoriesService(categories),
@@ -61,4 +62,5 @@ class Services:
             ),
             imports=ImportsService(ImportsRepository(session), wallets, categories, uow),
             rates=RatesService(RatesRepository(session), Nbu(), uow),
+            summaries=SummariesService(transactions_repository, categories),
         )
