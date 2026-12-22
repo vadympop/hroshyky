@@ -15,10 +15,9 @@ from hroshyky.core.database.engine import create_engine, create_session_factory
 from hroshyky.core.log import setup_logging
 from hroshyky.core.shutdown import stop_on_signal
 from hroshyky.domains.services import Services
+from hroshyky.worker.consts import INTERVAL_SECONDS
 
 logger = logging.getLogger("hroshyky.worker")
-
-INTERVAL_SECONDS = 30.0
 
 
 async def run(
