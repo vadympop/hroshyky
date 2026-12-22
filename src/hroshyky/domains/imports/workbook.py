@@ -19,37 +19,25 @@ from operator import itemgetter
 
 import openpyxl
 
+from hroshyky.core.consts import CENT
 from hroshyky.domains.categories.enums import DefaultCategory
+from hroshyky.domains.imports.consts import (
+    COLUMNS,
+    FILE_CATEGORIES,
+    FIRST_ROW,
+    MAX_FILE_SIZE,
+    MAX_ROWS,
+    MAX_UNPACKED_SIZE,
+    MONTHS,
+    NEARBY,
+    SAME_PURCHASE,
+    SHOPS,
+    WALLETS,
+)
 from hroshyky.domains.imports.exceptions import UnreadableFileError
-from hroshyky.domains.imports.guesses import FILE_CATEGORIES, SHOPS, category_of
+from hroshyky.domains.imports.guesses import category_of
 
-MAX_FILE_SIZE = 5 * 1024 * 1024
-# A small archive can unpack into gigabytes.
-_MAX_UNPACKED_SIZE = 50 * 1024 * 1024
-_MAX_ROWS = 5000
-_COLUMNS = 14
-_FIRST_ROW = 3
-_CENT = Decimal("0.01")
-# The total written by hand can differ a little from the sum of the items.
-_SAME_PURCHASE = Decimal("0.25")
-
-# A date further from the month of its sheet is a typing mistake.
-_NEARBY = datetime.timedelta(days=62)
-
-_MONTHS = (
-    "січень", "лютий", "березень", "квітень", "травень", "червень",
-    "липень", "серпень", "вересень", "жовтень", "листопад", "грудень",
-)  # fmt: skip
-_WALLETS = {
-    "татра": "татра",
-    "моно": "моно",
-    "пумб": "пумб",
-    "єврова": "єврова",
-    "єврову": "єврова",
-    "еврова": "єврова",
-    "налік": "налік",
-}
-_WALLET_WORD = re.compile(rf"\b(?:{'|'.join(_WALLETS)})\b", re.IGNORECASE)
+_WALLET_WORD = re.compile(rf"\b(?:{'|'.join(WALLETS)})\b", re.IGNORECASE)
 _TITLE = re.compile(r"Витрати\s+(\d{4})\s+(\S+)", re.IGNORECASE)
 _PAID_FROM = re.compile(rf"Оплачено через ({_WALLET_WORD.pattern}):?", re.IGNORECASE)
 _HRYVNIAS = re.compile(r"(\d[\d ]*)\s*грн", re.IGNORECASE)
@@ -158,13 +146,13 @@ def _load(content: bytes) -> list[tuple[str, list[tuple[Value, ...]]]]:
         raise UnreadableFileError
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            if sum(file.file_size for file in archive.infolist()) > _MAX_UNPACKED_SIZE:
+            if sum(file.file_size for file in archive.infolist()) > MAX_UNPACKED_SIZE:
                 raise UnreadableFileError
         workbook = openpyxl.load_workbook(io.BytesIO(content), data_only=True)
-        if any(sheet.max_row > _MAX_ROWS for sheet in workbook.worksheets):
+        if any(sheet.max_row > MAX_ROWS for sheet in workbook.worksheets):
             raise UnreadableFileError
         return [
-            (sheet.title, list(sheet.iter_rows(max_col=_COLUMNS, values_only=True)))
+            (sheet.title, list(sheet.iter_rows(max_col=COLUMNS, values_only=True)))
             for sheet in workbook.worksheets
         ]
     except UnreadableFileError:
@@ -217,10 +205,10 @@ class _SheetReader:
     def _read_title(self) -> datetime.date | None:
         title = _text(self.rows[0][0]) if self.rows else ""
         match = _TITLE.fullmatch(title)
-        if match is None or match[2].casefold() not in _MONTHS:
+        if match is None or match[2].casefold() not in MONTHS:
             self._review.append((ReviewReason.NOT_READ, "A1", title or "…"))
             return None
-        return datetime.date(int(match[1]), _MONTHS.index(match[2].casefold()) + 1, 1)
+        return datetime.date(int(match[1]), MONTHS.index(match[2].casefold()) + 1, 1)
 
     # What was bought: columns A to H
 
@@ -237,7 +225,7 @@ class _SheetReader:
             if not any(_text(value) for value in left):
                 continue
             if paid_from := _PAID_FROM.fullmatch(_text(date)):
-                wallet = _WALLETS[paid_from[1].casefold()]
+                wallet = WALLETS[paid_from[1].casefold()]
                 continue
             day, amount = self._date(f"A{number}", date, name), _money(total)
             if day is None or amount is None or not _text(name) or not _text(shop):
@@ -314,14 +302,14 @@ class _SheetReader:
         wallets = _WALLET_WORD.findall(" ".join(texts))
         hryvnias = _HRYVNIAS.search(" ".join(texts))
         # A note that only names the wallet has nothing more to say.
-        details = ", ".join(text for text in texts if text.casefold() not in _WALLETS)
+        details = ", ".join(text for text in texts if text.casefold() not in WALLETS)
         # No date in the key: one that is filled in later must not make another expense.
         return Expense(
             key=self._key("expense", name.casefold(), amount),
             date=day,
             note=f"{name} ({details})" if details else name,
             category=category_of(name),
-            wallet=_WALLETS[wallets[0].casefold()] if wallets else None,
+            wallet=WALLETS[wallets[0].casefold()] if wallets else None,
             amount=amount,
             hryvnias=Decimal(hryvnias[1].replace(" ", "")) if hryvnias else None,
         )
@@ -341,7 +329,7 @@ class _SheetReader:
                 and (purchase.wallet, purchase.date) == (expense.wallet, expense.date)
             ]
             difference, cell, repeated = min(similar, key=itemgetter(0), default=(None, "", None))
-            if repeated and difference is not None and difference <= _SAME_PURCHASE:
+            if repeated and difference is not None and difference <= SAME_PURCHASE:
                 expenses.remove((cell, repeated))
                 text = f"{repeated.note}: {repeated.amount} €"
                 self._review.append((ReviewReason.REPEATED, cell, text))
@@ -357,8 +345,8 @@ class _SheetReader:
 
     def _numbered(self) -> Iterator[tuple[int, tuple[Value, ...]]]:
         """Rows below the headings, with their numbers in Excel."""
-        for number, row in enumerate(self.rows[_FIRST_ROW - 1 :], _FIRST_ROW):
-            yield number, (*row, *[None] * (_COLUMNS - len(row)))
+        for number, row in enumerate(self.rows[FIRST_ROW - 1 :], FIRST_ROW):
+            yield number, (*row, *[None] * (COLUMNS - len(row)))
 
     def _not_read(self, cell: str, *values: Value) -> None:
         text = " · ".join(text for value in values if (text := _text(value)))
@@ -375,7 +363,7 @@ class _SheetReader:
             text = f"{_text(name)}: {date:%d.%m.%Y} → {swapped:%d.%m.%Y}"
             self._review.append((ReviewReason.DATE_SWAPPED, cell, text))
             return swapped
-        return date if abs(date - self.first_day) <= _NEARBY else None
+        return date if abs(date - self.first_day) <= NEARBY else None
 
     def _key(self, *parts: object) -> str:
         """Tells whether a row was imported before. Equal rows of a month are numbered."""
@@ -404,5 +392,5 @@ def _money(value: Value) -> Decimal | None:
     number = _number(value)
     if number is None:
         return None
-    amount = number.quantize(_CENT, ROUND_HALF_UP)
+    amount = number.quantize(CENT, ROUND_HALF_UP)
     return amount if amount > 0 else None

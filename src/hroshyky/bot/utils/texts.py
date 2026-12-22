@@ -14,12 +14,13 @@ from hroshyky.domains.categories.enums import DefaultCategory as C
 from hroshyky.domains.categories.exceptions import CategoryNotFoundError
 from hroshyky.domains.imports.exceptions import NoExchangeRateError, UnreadableFileError
 from hroshyky.domains.imports.workbook import ReviewReason
+from hroshyky.domains.invitations.consts import LIFETIME
 from hroshyky.domains.invitations.exceptions import (
     InvalidInvitationError,
     InvitationNotFoundError,
     OwnerOnlyError,
 )
-from hroshyky.domains.invitations.service import LIFETIME
+from hroshyky.domains.transactions.consts import NOTE_MAX_LENGTH
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.exceptions import (
     DifferentCurrencyError,
@@ -30,8 +31,8 @@ from hroshyky.domains.transactions.exceptions import (
     SplitAmountError,
     TransactionNotFoundError,
 )
-from hroshyky.domains.transactions.models import NOTE_MAX_LENGTH
 from hroshyky.domains.users.enums import Language
+from hroshyky.domains.wallets.consts import NAME_MAX_LENGTH
 from hroshyky.domains.wallets.enums import WalletType
 from hroshyky.domains.wallets.exceptions import (
     InvalidWalletNameError,
@@ -39,7 +40,6 @@ from hroshyky.domains.wallets.exceptions import (
     WalletNameTakenError,
     WalletNotFoundError,
 )
-from hroshyky.domains.wallets.models import NAME_MAX_LENGTH
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

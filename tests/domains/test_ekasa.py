@@ -27,7 +27,7 @@ async def answer_with(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[Callable
         app.router.add_post("/find", handler)
         servers.append(TestServer(app))
         await servers[-1].start_server()
-        monkeypatch.setattr(module, "URL", str(servers[-1].make_url("/find")))
+        monkeypatch.setattr(module, "EKASA_URL", str(servers[-1].make_url("/find")))
 
     yield start
     for server in servers:
@@ -79,8 +79,8 @@ async def test_answer_without_sense(
 
 
 async def test_no_answer(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(module, "URL", "http://127.0.0.1:1/find")
-    monkeypatch.setattr(module, "TIMEOUT", ClientTimeout(total=1))
+    monkeypatch.setattr(module, "EKASA_URL", "http://127.0.0.1:1/find")
+    monkeypatch.setattr(module, "EKASA_TIMEOUT", ClientTimeout(total=1))
 
     with pytest.raises(EkasaUnavailableError):
         await find(Ekasa(), CODE)

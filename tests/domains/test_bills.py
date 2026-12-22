@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from hroshyky.domains.bills.consts import RETRY_DELAYS
 from hroshyky.domains.bills.enums import BillSource, ScanStatus
 from hroshyky.domains.bills.exceptions import (
     EmptyReceiptError,
@@ -13,7 +14,6 @@ from hroshyky.domains.bills.exceptions import (
 )
 from hroshyky.domains.bills.models import ReceiptLookup
 from hroshyky.domains.bills.receipt import ReceiptCode
-from hroshyky.domains.bills.service import RETRY_DELAYS
 from hroshyky.domains.services import Services
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.service import today

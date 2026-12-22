@@ -3,18 +3,22 @@ from collections.abc import Mapping
 from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 
+from hroshyky.core.consts import CENT
 from hroshyky.core.database.uow import UoW
+from hroshyky.domains.bills.consts import NAME_MAX_LENGTH
 from hroshyky.domains.bills.enums import BillSource, Unit
-from hroshyky.domains.bills.models import NAME_MAX_LENGTH, Bill, BillItem
-from hroshyky.domains.categories.enums import DEFAULT_TREE, DefaultCategory
+from hroshyky.domains.bills.models import Bill, BillItem
+from hroshyky.domains.categories.consts import DEFAULT_TREE
+from hroshyky.domains.categories.enums import DefaultCategory
 from hroshyky.domains.categories.models import Category
 from hroshyky.domains.categories.repository import CategoriesRepository
 from hroshyky.domains.imports.exceptions import NoExchangeRateError
 from hroshyky.domains.imports.models import ImportedRow
 from hroshyky.domains.imports.repository import ImportsRepository
 from hroshyky.domains.imports.workbook import Expense, Month, Purchase, Workbook
+from hroshyky.domains.transactions.consts import NOTE_MAX_LENGTH
 from hroshyky.domains.transactions.enums import TransactionType
-from hroshyky.domains.transactions.models import NOTE_MAX_LENGTH, Transaction, TransactionEntry
+from hroshyky.domains.transactions.models import Transaction, TransactionEntry
 from hroshyky.domains.wallets.enums import Currency
 from hroshyky.domains.wallets.exceptions import WalletArchivedError, WalletNotFoundError
 from hroshyky.domains.wallets.models import Wallet
@@ -127,7 +131,7 @@ def _amount_in(
     if not known:
         raise NoExchangeRateError
     _, rate = min(known)
-    return (record.amount * rate).quantize(Decimal("0.01"), ROUND_HALF_UP)
+    return (record.amount * rate).quantize(CENT, ROUND_HALF_UP)
 
 
 def _transaction(

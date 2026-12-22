@@ -4,36 +4,6 @@ import re
 
 from hroshyky.domains.categories.enums import DefaultCategory as C
 
-# The category column of the purchases.
-FILE_CATEGORIES = {
-    "продукти": C.GROCERIES,
-    "крупи": C.GROCERIES,
-    "заморожене": C.GROCERIES,
-    "овочі": C.VEGETABLES,
-    "фрукти": C.FRUIT,
-    "м'ясо": C.MEAT_AND_FISH,
-    "йогурти": C.DAIRY,
-    "кайзерки": C.BREAD,
-    "булочки": C.BREAD,
-    "випічка": C.BREAD,
-    "солодке": C.SWEETS,
-    "дрогерія": C.DRUGSTORE,
-    "прибирання": C.HOUSEHOLD,
-    "додому": C.HOUSEHOLD,
-    "інше": C.OTHER,
-}
-
-SHOPS = {
-    "кауф": "Kaufland",
-    "лідл": "Lidl",
-    "біла": "Billa",
-    "теско": "Tesco",
-    "терно": "Terno",
-    "дм": "dm",
-    "пепко": "Pepco",
-    "ікеа": "IKEA",
-}
-
 # Other expenses have no category in the file, only a name. The first match wins.
 _NAMES = [
     (category, re.compile(rf"\b(?:{words})", re.IGNORECASE))

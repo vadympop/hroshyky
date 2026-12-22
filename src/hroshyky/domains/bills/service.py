@@ -1,11 +1,12 @@
 import logging
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
 from hroshyky.core.database.uow import UoW
 from hroshyky.core.exceptions import DomainError
+from hroshyky.domains.bills.consts import RETRY_DELAYS
 from hroshyky.domains.bills.ekasa import Ekasa, EkasaUnavailableError
 from hroshyky.domains.bills.enums import BillSource, ScanStatus
 from hroshyky.domains.bills.exceptions import (
@@ -22,9 +23,6 @@ from hroshyky.domains.transactions.service import TransactionsService, today
 from hroshyky.domains.wallets.enums import Currency
 
 logger = logging.getLogger(__name__)
-
-# A till has 96 hours to report a receipt, so the attempts cover a little more than that.
-RETRY_DELAYS = [timedelta(hours=hours) for hours in (0.25, 1, 3, 6, 12, 24, 24, 26)]
 
 
 @dataclass(frozen=True, slots=True)

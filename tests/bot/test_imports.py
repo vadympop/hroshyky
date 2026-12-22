@@ -5,8 +5,9 @@ from aiogram import Dispatcher
 
 from hroshyky.bot.utils import import_report
 from hroshyky.bot.utils.texts import EN, UK
+from hroshyky.domains.imports.consts import MAX_FILE_SIZE
 from hroshyky.domains.imports.exceptions import UnreadableFileError
-from hroshyky.domains.imports.workbook import MAX_FILE_SIZE, Review, ReviewReason
+from hroshyky.domains.imports.workbook import Review, ReviewReason
 from hroshyky.domains.services import Services
 from tests.bot.chat import Chat, add_wallet, plain
 from tests.conftest import register

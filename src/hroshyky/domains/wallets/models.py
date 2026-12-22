@@ -4,9 +4,8 @@ from sqlalchemy import ForeignKey, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from hroshyky.core.database.base_model import BigInt, Money, UserOwned
+from hroshyky.domains.wallets.consts import NAME_MAX_LENGTH
 from hroshyky.domains.wallets.enums import Currency, WalletType
-
-NAME_MAX_LENGTH = 32
 
 
 class Wallet(UserOwned):

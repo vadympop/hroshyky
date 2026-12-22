@@ -7,14 +7,13 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from hroshyky.core.database.base_model import BigInt, Money, UserOwned
 from hroshyky.domains.categories.models import Category
+from hroshyky.domains.transactions.consts import NOTE_MAX_LENGTH
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.wallets.enums import Currency
 from hroshyky.domains.wallets.models import Wallet
 
 if TYPE_CHECKING:
     from hroshyky.domains.bills.models import Bill
-
-NOTE_MAX_LENGTH = 255
 
 
 class Transaction(UserOwned):

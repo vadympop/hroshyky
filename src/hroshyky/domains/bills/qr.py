@@ -18,20 +18,17 @@ import zxingcpp
 from numpy.typing import NDArray
 from PIL import Image, ImageOps
 
+from hroshyky.domains.bills.consts import (
+    MAX_PHOTO_PIXELS,
+    MAX_PHOTO_SIDE,
+    QR_FINDER_SIZE,
+    QR_SIZES,
+    QR_TIME_LIMIT,
+)
 from hroshyky.domains.bills.receipt import ReceiptCode
 
 type Gray = NDArray[np.uint8]
 type Floats = NDArray[np.floating[Any]]
-
-# What fits into memory without trouble. Phone photos have 12 to 50 megapixels.
-MAX_PIXELS = 60_000_000
-# A larger photo is made smaller: more detail only takes more time.
-MAX_SIDE = 2560
-# Modules in a side of the codes that hold a receipt ID or the data of an offline receipt.
-SIZES = (25, 29, 33, 37, 41)
-FINDER = 7  # The side of a corner square, in modules.
-# A photo with a busy background has many places that look a little like a code.
-TIME_LIMIT = 8.0  # Seconds.
 
 
 def find_receipt_code(photo: bytes) -> ReceiptCode | None:
@@ -46,7 +43,7 @@ def _read_qr_codes(photo: bytes) -> Iterator[str]:
     if image is None:
         return
     yield from _decode(image)
-    deadline = time.monotonic() + TIME_LIMIT
+    deadline = time.monotonic() + QR_TIME_LIMIT
     for turns in range(4):
         for modules in _flat_pictures(np.ascontiguousarray(np.rot90(image, turns))):
             yield from _decode(modules)
@@ -57,14 +54,14 @@ def _read_qr_codes(photo: bytes) -> Iterator[str]:
 def _open(photo: bytes) -> Gray | None:
     try:
         with Image.open(io.BytesIO(photo)) as image:
-            if image.width * image.height > MAX_PIXELS:
+            if image.width * image.height > MAX_PHOTO_PIXELS:
                 return None
             # JPEG files are read at a lower resolution at once, if that is enough.
-            image.draft("L", (MAX_SIDE, MAX_SIDE))
+            image.draft("L", (MAX_PHOTO_SIDE, MAX_PHOTO_SIDE))
             upright = ImageOps.exif_transpose(image).convert("L")
     except OSError, ValueError, SyntaxError, Image.DecompressionBombError:
         return None
-    upright.thumbnail((MAX_SIDE, MAX_SIDE))
+    upright.thumbnail((MAX_PHOTO_SIDE, MAX_PHOTO_SIDE))
     return np.asarray(upright, dtype=np.uint8)
 
 
@@ -146,10 +143,10 @@ def _corner_triples(finders: list[_Finder]) -> Iterator[tuple[_Finder, _Finder, 
 
 
 def _likely_sizes(corner: _Finder, right: _Finder, below: _Finder) -> list[int]:
-    module = (corner.side + right.side + below.side) / 3 / FINDER
+    module = (corner.side + right.side + below.side) / 3 / QR_FINDER_SIZE
     distance = np.hypot(*(right.center - corner.center)) + np.hypot(*(below.center - corner.center))
-    guess = distance / 2 / module + FINDER
-    near = [size for size in SIZES if abs(size - guess) < 4.5]
+    guess = distance / 2 / module + QR_FINDER_SIZE
+    near = [size for size in QR_SIZES if abs(size - guess) < 4.5]
     return sorted(near, key=lambda size: abs(size - guess))
 
 
@@ -175,11 +172,14 @@ def _straighten(
     image: Gray, size: int, corner: _Finder, right: _Finder, below: _Finder
 ) -> Iterator[Gray]:
     """Flat pictures of the code, each a different guess."""
-    far = size - FINDER
-    square = np.array([(0, 0), (FINDER, 0), (FINDER, FINDER), (0, FINDER)], dtype=float)
+    far = size - QR_FINDER_SIZE
+    square = np.array(
+        [(0, 0), (QR_FINDER_SIZE, 0), (QR_FINDER_SIZE, QR_FINDER_SIZE), (0, QR_FINDER_SIZE)],
+        dtype=float,
+    )
     modules = np.vstack([square, square + np.array([far, 0]), square + np.array([0, far])])
     pixels = np.vstack([corner.corners, right.corners, below.corners])
-    module = (corner.side + right.side + below.side) / 3 / FINDER
+    module = (corner.side + right.side + below.side) / 3 / QR_FINDER_SIZE
     smooth = cv2.GaussianBlur(image, (0, 0), module / 4).astype(np.float32)
 
     # The small square of 5 x 5 modules, near the corner that has no large one.

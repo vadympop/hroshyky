@@ -9,11 +9,10 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from hroshyky.core.consts import CENT
+from hroshyky.domains.bills.consts import EKASA_ITEM_TYPES, NAME_MAX_LENGTH
 from hroshyky.domains.bills.enums import ItemType, Unit
-from hroshyky.domains.bills.models import NAME_MAX_LENGTH
-from hroshyky.domains.transactions.service import TIMEZONE
-
-CENT = Decimal("0.01")
+from hroshyky.domains.transactions.consts import TIMEZONE
 
 # The first character is a letter, but people also type a zero or the Cyrillic letter.
 _ONLINE = re.compile(r"(?<!\w)[OО0][-‐‑–—]\s?([0-9A-F]{32})(?!\w)", re.IGNORECASE)
@@ -22,13 +21,6 @@ _OFFLINE = re.compile(
     r":(?P<time>[0-9]{12}):(?P<number>[0-9]{1,10}):(?P<total>-?[0-9]{1,10}(?:\.[0-9]{1,2})?)(?!\w)",
     re.IGNORECASE,
 )
-_ITEM_TYPES = {
-    "K": ItemType.SALE,
-    "Z": ItemType.DISCOUNT,
-    "V": ItemType.RETURN,
-    "VO": ItemType.DEPOSIT_RETURN,
-    "VP": ItemType.VOUCHER,
-}
 _LEGAL_FORM = re.compile(
     r",?\s*(?:spol\.\s*s\s*r\.\s*o\.?|s\.\s*r\.\s*o\.?|a\.\s*s\.?|v\.\s*o\.\s*s\.?|k\.\s*s\.?)$",
     re.IGNORECASE,
@@ -140,7 +132,7 @@ def _item(item: _Item) -> ReceiptItem:
     # Names are padded with spaces to a fixed length.
     name = " ".join(item.name.split())[:NAME_MAX_LENGTH]
     return ReceiptItem(
-        type=_ITEM_TYPES.get(item.item_type, ItemType.OTHER),
+        type=EKASA_ITEM_TYPES.get(item.item_type, ItemType.OTHER),
         name=name,
         quantity=item.quantity,
         # eKasa does not say the unit, but only things sold by weight have a fraction.

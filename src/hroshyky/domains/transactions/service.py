@@ -1,11 +1,11 @@
 import datetime
 from decimal import Decimal
-from zoneinfo import ZoneInfo
 
 from hroshyky.core.database.uow import UoW
 from hroshyky.domains.categories.exceptions import CategoryNotFoundError
 from hroshyky.domains.categories.models import Category
 from hroshyky.domains.categories.repository import CategoriesRepository
+from hroshyky.domains.transactions.consts import FIRST_YEAR, NOTE_MAX_LENGTH, TIMEZONE
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.exceptions import (
     DifferentCurrencyError,
@@ -16,16 +16,12 @@ from hroshyky.domains.transactions.exceptions import (
     SplitAmountError,
     TransactionNotFoundError,
 )
-from hroshyky.domains.transactions.models import NOTE_MAX_LENGTH, Transaction, TransactionEntry
+from hroshyky.domains.transactions.models import Transaction, TransactionEntry
 from hroshyky.domains.transactions.repository import TransactionsRepository
 from hroshyky.domains.wallets.enums import Currency
 from hroshyky.domains.wallets.exceptions import WalletArchivedError, WalletNotFoundError
 from hroshyky.domains.wallets.models import Wallet
 from hroshyky.domains.wallets.repository import WalletsRepository
-
-# The same for everybody until users can choose their own.
-TIMEZONE = ZoneInfo("Europe/Bratislava")
-FIRST_YEAR = 2000
 
 EXPENSE, INCOME = TransactionType.EXPENSE, TransactionType.INCOME
 

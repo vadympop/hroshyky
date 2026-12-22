@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hroshyky.bot.utils.receipt_news import tell_news, tell_news_forever
 from hroshyky.bot.utils.texts import EN, UK
+from hroshyky.domains.bills.consts import RETRY_DELAYS
 from hroshyky.domains.bills.models import ReceiptLookup
-from hroshyky.domains.bills.service import RETRY_DELAYS
 from hroshyky.domains.services import Services
 from hroshyky.domains.transactions.service import today
 from tests.bot.chat import Chat, add_wallet, plain

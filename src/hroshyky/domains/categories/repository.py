@@ -1,5 +1,5 @@
 from hroshyky.core.database.repository import UserOwnedRepository
-from hroshyky.domains.categories.enums import DEFAULT_TREE
+from hroshyky.domains.categories.consts import DEFAULT_TREE
 from hroshyky.domains.categories.models import Category
 
 

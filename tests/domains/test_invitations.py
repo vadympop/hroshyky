@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import delete, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hroshyky.domains.categories.enums import DEFAULT_TREE
+from hroshyky.domains.categories.consts import DEFAULT_TREE
 from hroshyky.domains.invitations.exceptions import (
     InvalidInvitationError,
     InvitationNotFoundError,

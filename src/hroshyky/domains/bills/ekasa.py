@@ -10,13 +10,10 @@ from typing import Any
 
 import aiohttp
 
+from hroshyky.domains.bills.consts import EKASA_TIMEOUT, EKASA_URL
 from hroshyky.domains.bills.receipt import ReceiptCode
 
 logger = logging.getLogger(__name__)
-
-URL = "https://ekasa.financnasprava.sk/mdu/api/v1/opd/receipt/find"
-# It normally answers in a second.
-TIMEOUT = aiohttp.ClientTimeout(total=15)
 
 
 class EkasaUnavailableError(Exception):
@@ -28,8 +25,8 @@ class Ekasa:
         """Return the receipt as eKasa describes it, or `None` if it does not know the code."""
         try:
             async with (
-                aiohttp.ClientSession(timeout=TIMEOUT, trust_env=True) as session,
-                session.post(URL, json=code.query) as response,
+                aiohttp.ClientSession(timeout=EKASA_TIMEOUT, trust_env=True) as session,
+                session.post(EKASA_URL, json=code.query) as response,
             ):
                 response.raise_for_status()
                 answer = await response.json()
