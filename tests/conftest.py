@@ -12,9 +12,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from hroshyky.core.config import Settings
 from hroshyky.core.database.engine import create_engine, create_session_factory
+from hroshyky.domains.bills.ekasa import Ekasa
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.enums import Language
 from hroshyky.domains.users.models import User
+from tests.receipts import FakeEkasa
 
 ROOT = Path(__file__).parent.parent
 TEST_DB = "hroshyky_test"
@@ -76,6 +78,14 @@ async def session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSessio
 async def services(session_factory: async_sessionmaker[AsyncSession]) -> AsyncIterator[Services]:
     async with session_factory() as session:
         yield Services.from_session(session)
+
+
+@pytest.fixture(autouse=True)
+def ekasa(monkeypatch: pytest.MonkeyPatch) -> FakeEkasa:
+    """No test talks to the real one."""
+    fake = FakeEkasa()
+    monkeypatch.setattr(Ekasa, "find", lambda _, code: fake.find(code))
+    return fake
 
 
 async def register(services: Services, telegram_id: int, language: Language = Language.EN) -> User:

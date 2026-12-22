@@ -6,9 +6,7 @@ import zxingcpp
 from PIL import Image
 
 from hroshyky.domains.bills.qr import read_qr_codes
-from tests.receipts import RECEIPT_ID, photo
-
-OFFLINE = "01234567-89ABCDEF-01234567-89ABCDEF-01234567:88812345678900001:261221093000:15:12.34"
+from tests.receipts import OFFLINE, RECEIPT_ID, photo
 
 
 def test_flat_code() -> None:

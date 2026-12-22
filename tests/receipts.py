@@ -1,13 +1,19 @@
 """Made-up receipts. Real ones must never get into the repository."""
 
 import io
+from typing import Any
 
 import cv2
 import numpy as np
 import zxingcpp
 from PIL import Image
 
+from hroshyky.domains.bills.ekasa import EkasaUnavailableError
+from hroshyky.domains.bills.receipt import ReceiptCode
+
 RECEIPT_ID = "O-0123456789ABCDEF0123456789ABCDEF"
+# From a till without a connection: the 26th of December 2025, 12.34 euros.
+OFFLINE = "01234567-89ABCDEF-01234567-89ABCDEF-01234567:88812345678900001:251226093000:15:12.34"
 
 
 def photo(text: str = RECEIPT_ID, bend: float = 0, quarter_turns: int = 0) -> bytes:
@@ -26,3 +32,40 @@ def photo(text: str = RECEIPT_ID, bend: float = 0, quarter_turns: int = 0) -> by
     file = io.BytesIO()
     Image.fromarray(picture.astype(np.uint8)).save(file, "JPEG", quality=80)
     return file.getvalue()
+
+
+def payload(*items: tuple[str, str, float, float], **changes: Any) -> dict[str, Any]:
+    """A receipt as eKasa returns it. An item is a type, a name, a quantity and a line total."""
+    items = items or (("K", "Rožok", 2, 0.26), ("K", "Mrkva", 0.35, 0.35))
+    return {
+        "receiptId": RECEIPT_ID,
+        "issueDate": "02.04.2026 23:30:00",
+        "totalPrice": round(sum(price for *_, price in items), 2),
+        "organization": {"name": "Lidl Slovenská republika, s.r.o.", "ico": "00000000"},
+        "items": [
+            {
+                "itemType": type_,
+                "name": f"{name:20}",
+                "quantity": quantity,
+                "price": price,
+                "vatRate": 19.0,
+            }
+            for type_, name, quantity, price in items
+        ],
+        **changes,
+    }
+
+
+class FakeEkasa:
+    """Knows the receipts that a test gives it, by their codes."""
+
+    def __init__(self) -> None:
+        self.receipts: dict[str, dict[str, Any]] = {}
+        self.down = False
+        self.questions = 0
+
+    async def find(self, code: ReceiptCode) -> dict[str, Any] | None:
+        self.questions += 1
+        if self.down:
+            raise EkasaUnavailableError
+        return self.receipts.get(code.text)
