@@ -8,7 +8,7 @@ class CategoriesService:
 
     async def get_tree(self, user_id: int) -> list[tuple[Category, list[Category]]]:
         """Top-level categories with their children, oldest first."""
-        categories = await self._categories.list_for_user(user_id)
+        categories = await self._categories.get_many(user_id)
         return [
             (parent, [child for child in categories if child.parent_id == parent.id])
             for parent in categories

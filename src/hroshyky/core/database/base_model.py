@@ -3,7 +3,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated
 
-from sqlalchemy import BigInteger, DateTime, Enum, Identity, MetaData, Numeric, func
+from sqlalchemy import BigInteger, DateTime, Enum, ForeignKey, Identity, MetaData, Numeric, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 BigInt = Annotated[int, mapped_column(BigInteger)]
@@ -35,3 +35,12 @@ class Base(DeclarativeBase):
     }
 
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
+
+
+class UserOwned(Base):
+    """A table where every row belongs to one user."""
+
+    __abstract__ = True
+
+    id: Mapped[BigIntPk]
+    user_id: Mapped[BigInt] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))

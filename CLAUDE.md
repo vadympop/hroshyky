@@ -27,6 +27,9 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
   business rules go in `domains`, which all three can import. `domains` never imports from them.
 - `domains/<name>` holds `models`, `repository`, `service`, `enums` and `exceptions`. Services own the
   rules and transactions (`async with self._uow`); repositories only query and flush.
+- Repositories inherit `add`, `add_many` and `delete` from `BaseRepository` in
+  `core/database/repository.py`. Tables with a `user_id` inherit from `UserOwned`, and their
+  repositories get `get` and `get_many` from `UserOwnedRepository`.
 - `Services.from_session(session)` in `domains/services.py` wires everything up. Add new services there.
 - Services raise subclasses of `DomainError`. Each needs a text in `Texts.errors`; the bot's
   `ErrorsMiddleware` shows it.

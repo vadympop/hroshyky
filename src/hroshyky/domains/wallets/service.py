@@ -28,10 +28,10 @@ class WalletsService:
         return wallet
 
     async def list_active(self, user_id: int) -> list[Wallet]:
-        return [w for w in await self._wallets.list_for_user(user_id) if not w.is_archived]
+        return [w for w in await self._wallets.get_many(user_id) if not w.is_archived]
 
     async def list_archived(self, user_id: int) -> list[Wallet]:
-        return [w for w in await self._wallets.list_for_user(user_id) if w.is_archived]
+        return [w for w in await self._wallets.get_many(user_id) if w.is_archived]
 
     async def balances(self, user_id: int) -> dict[int, Decimal]:
         """What is in each of the user's wallets now, by wallet ID."""
