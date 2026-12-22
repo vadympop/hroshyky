@@ -7,6 +7,7 @@ from hroshyky.core.exceptions import DomainError
 from hroshyky.domains.categories.enums import DefaultCategory as C
 from hroshyky.domains.categories.exceptions import CategoryNotFoundError
 from hroshyky.domains.imports.exceptions import NoExchangeRateError, UnreadableFileError
+from hroshyky.domains.imports.workbook import ReviewReason
 from hroshyky.domains.invitations.exceptions import (
     InvalidInvitationError,
     InvitationNotFoundError,
@@ -124,6 +125,23 @@ class Texts:
     ask_transfer_amount: str
     ask_received: str
 
+    # Import from Excel
+    run_import: str
+    undo_import: str
+    ask_import_file: str
+    nothing_to_import: str
+    import_found: str
+    import_total: str
+    import_left_out: str
+    import_income: str
+    ask_import_default_wallet: str
+    ask_import_wallet: str
+    import_no_name: str
+    confirm_import: str
+    imported: str
+    ask_undo_import: str
+    import_undone: str
+
     # Categories
     categories: str
 
@@ -140,6 +158,7 @@ class Texts:
 
     wallet_types: Mapping[WalletType, str]
     transaction_types: Mapping[TransactionType, str]
+    review_titles: Mapping[ReviewReason, str]
     category_names: Mapping[C, str]
     errors: Mapping[type[DomainError], str]
     commands: Mapping[str, str]
@@ -230,6 +249,37 @@ UK = Texts(
     ask_target="{source} → ? Оберіть, куди переказати.",
     ask_transfer_amount="{source} → {target}. Скільки {currency} списано з {source}?",
     ask_received="Скільки {currency} надійшло на {target}?",
+    run_import="📥 Імпортувати",
+    undo_import="🗑 Видалити імпортоване",
+    ask_import_file=(
+        "Надішліть файл .xlsx із витратами, де кожен аркуш є місяцем. "
+        "Перед імпортом я покажу, що в ньому знайшов."
+    ),
+    nothing_to_import="Усе з цього файлу вже імпортовано.",
+    import_found="У файлі є нові записи. Покупок: {purchases}, товарів у них: {items}. "
+    "Інших витрат: {expenses}.",
+    import_total="Разом: {total}",
+    import_left_out="Уже імпортовано раніше й пропущено: {count}.",
+    import_income="Рядків із доходами: {count}. Я імпортую лише витрати, тож їх пропускаю.",
+    ask_import_default_wallet=(
+        "З якого гаманця оплачено витрати, біля яких гаманець не вказано? "
+        "Їх {count}, разом {total}."
+    ),
+    ask_import_wallet="Який гаманець у файлі названо «{name}»? Витрат: {count}, разом {total}.",
+    import_no_name="Не вказано",
+    confirm_import=(
+        "Гаманці з файлу:\n{wallets}\n\n"
+        "Імпортувати? Баланси гаманців не зміняться, бо ці витрати вже в минулому."
+    ),
+    imported=(
+        "✅ Імпортовано витрат: {count}. Баланси гаманців не змінилися. "
+        "Витрати є в «Історії» під своїми датами."
+    ),
+    ask_undo_import=(
+        "Видалити всі імпортовані витрати разом із вашими виправленнями в них? "
+        "Баланси гаманців не зміняться, а файл можна буде імпортувати знову."
+    ),
+    import_undone="🗑 Видалено імпортованих витрат: {count}. Баланси гаманців не змінилися.",
     categories="Ваші категорії:",
     invitations=f"Кожне запрошення впускає одну людину й діє {LIFETIME.days} днів.",
     joined="Приєдналися:",
@@ -253,6 +303,11 @@ UK = Texts(
         TransactionType.INCOME: "➕ Дохід",
         TransactionType.TRANSFER: "🔁 Переказ",
         TransactionType.ADJUSTMENT: "⚖️ Уточнення балансу",
+    },
+    review_titles={
+        ReviewReason.NOT_READ: "❗️ Це я не імпортую. Якщо там є витрати, додайте їх вручну:",
+        ReviewReason.REPEATED: "Пропускаю, бо ці покупки вже є у файлі з переліком товарів:",
+        ReviewReason.DATE_SWAPPED: "Тут переплутано день і місяць, тож я виправляю дату:",
     },
     category_names={
         C.GROCERIES: "🛒 Продукти",
@@ -306,6 +361,7 @@ UK = Texts(
         "history": "Історія",
         "wallets": "Гаманці",
         "categories": "Категорії",
+        "import": "Імпорт витрат з Excel",
         "language": "Мова",
         "cancel": "Скасувати поточну дію",
     },
@@ -396,6 +452,37 @@ EN = Texts(
     ask_target="{source} → ? Choose where the money goes.",
     ask_transfer_amount="{source} → {target}. How much {currency} leaves {source}?",
     ask_received="How much {currency} arrived in {target}?",
+    run_import="📥 Import",
+    undo_import="🗑 Delete what was imported",
+    ask_import_file=(
+        "Send me the .xlsx file with your expenses, where each sheet is a month. "
+        "I'll show what I found in it before I import anything."
+    ),
+    nothing_to_import="Everything in this file is already imported.",
+    import_found="The file has new records. Purchases: {purchases}, with {items} items. "
+    "Other expenses: {expenses}.",
+    import_total="Total: {total}",
+    import_left_out="Imported before and left out now: {count}.",
+    import_income="Rows with income: {count}. I import only expenses, so I leave them out.",
+    ask_import_default_wallet=(
+        "Which wallet paid for the expenses that name no wallet? "
+        "There are {count} of them, {total} in total."
+    ),
+    ask_import_wallet="Which wallet does the file call «{name}»? Expenses: {count}, {total}.",
+    import_no_name="Not named",
+    confirm_import=(
+        "Wallets in the file:\n{wallets}\n\n"
+        "Import? The balances of your wallets will not change: these expenses are in the past."
+    ),
+    imported=(
+        "✅ Expenses imported: {count}. The balances of your wallets are the same. "
+        "You can find the expenses in History, under their dates."
+    ),
+    ask_undo_import=(
+        "Delete all imported expenses, with the corrections you made in them? The balances of "
+        "your wallets will not change, and you will be able to import the file again."
+    ),
+    import_undone="🗑 Imported expenses deleted: {count}. The balances are the same.",
     categories="Your categories:",
     invitations=f"Each invitation lets one person in and works for {LIFETIME.days} days.",
     joined="Joined:",
@@ -419,6 +506,11 @@ EN = Texts(
         TransactionType.INCOME: "➕ Income",
         TransactionType.TRANSFER: "🔁 Transfer",
         TransactionType.ADJUSTMENT: "⚖️ Balance correction",
+    },
+    review_titles={
+        ReviewReason.NOT_READ: "❗️ I don't import these. If they are expenses, add them by hand:",
+        ReviewReason.REPEATED: "Left out, because the file has these purchases item by item:",
+        ReviewReason.DATE_SWAPPED: "The day and the month are swapped here, so I correct the date:",
     },
     category_names={
         C.GROCERIES: "🛒 Groceries",
@@ -472,6 +564,7 @@ EN = Texts(
         "history": "History",
         "wallets": "Wallets",
         "categories": "Categories",
+        "import": "Import expenses from Excel",
         "language": "Language",
         "cancel": "Cancel the current action",
     },

@@ -8,6 +8,7 @@ from hroshyky.bot.utils.texts import EN, TEXTS, UK, Texts
 from hroshyky.core.exceptions import DomainError
 from hroshyky.domains import services  # noqa: F401 - loads every domain and its errors
 from hroshyky.domains.categories.enums import DefaultCategory
+from hroshyky.domains.imports.workbook import ReviewReason
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.users.enums import Language
 from hroshyky.domains.wallets.enums import WalletType
@@ -39,4 +40,5 @@ def test_everything_has_a_name() -> None:
     assert set(EN.category_names) == set(DefaultCategory)
     assert set(EN.wallet_types) == set(WalletType)
     assert set(EN.transaction_types) == set(TransactionType)
+    assert set(EN.review_titles) == set(ReviewReason)
     assert set(EN.errors) == set(DomainError.__subclasses__())
