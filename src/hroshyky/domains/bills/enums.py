@@ -20,3 +20,12 @@ class ItemType(StrEnum):
 class Unit(StrEnum):
     PIECE = "piece"
     KILOGRAM = "kg"
+
+
+class ScanStatus(StrEnum):
+    SAVED = "saved"
+    ALREADY_SAVED = "already_saved"
+    # A new receipt may take up to 96 hours to appear.
+    NOT_FOUND = "not_found"
+    # eKasa does not answer, so nobody knows if it has the receipt.
+    UNAVAILABLE = "unavailable"
