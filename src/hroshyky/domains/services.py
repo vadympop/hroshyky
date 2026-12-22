@@ -9,6 +9,8 @@ from hroshyky.domains.bills.repository import BillsRepository, ReceiptLookupsRep
 from hroshyky.domains.bills.service import BillsService
 from hroshyky.domains.categories.repository import CategoriesRepository
 from hroshyky.domains.categories.service import CategoriesService
+from hroshyky.domains.imports.repository import ImportsRepository
+from hroshyky.domains.imports.service import ImportsService
 from hroshyky.domains.invitations.repository import InvitationsRepository
 from hroshyky.domains.invitations.service import InvitationsService
 from hroshyky.domains.transactions.repository import TransactionsRepository
@@ -29,6 +31,7 @@ class Services:
     invitations: InvitationsService
     transactions: TransactionsService
     bills: BillsService
+    imports: ImportsService
 
     @classmethod
     def from_session(cls, session: AsyncSession) -> Services:
@@ -52,4 +55,5 @@ class Services:
                 Ekasa(),
                 uow,
             ),
+            imports=ImportsService(ImportsRepository(session), wallets, categories, uow),
         )

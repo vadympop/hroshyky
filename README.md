@@ -75,6 +75,16 @@ often, and the bot writes when the receipt appears. The total can be entered in 
 eKasa has no official interface for programs. It is known to block an address for a while after
 about 100 lookups, and all users of one server share its address.
 
+### Importing old expenses
+
+The bot can import one particular Excel layout, the one its owner used before: a sheet for each month,
+titled like `Витрати 2025 Січень`, with a table of purchases and a list of other expenses. Send it the
+`.xlsx` file. It shows the total of each month and every row it could not read, asks which wallet is
+behind each name in the file, and imports only after you confirm.
+
+The balances of the wallets stay as they are, because the expenses are in the past. Sending the file
+again imports only its new rows, and `/import` can delete everything that was imported.
+
 ## Layout
 
 | Path | What it is |
@@ -82,7 +92,7 @@ about 100 lookups, and all users of one server share its address.
 | `src/hroshyky/bot` | Telegram bot (aiogram, webhook or long polling) |
 | `src/hroshyky/api` | HTTP API (FastAPI), only `/health` for now |
 | `src/hroshyky/worker` | Background jobs: retries receipt lookups; exchange rates will go here |
-| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories, transactions, bills |
+| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories, transactions, bills, imports |
 | `src/hroshyky/core` | Settings, logging and database access |
 | `migrations` | Alembic migrations |
 

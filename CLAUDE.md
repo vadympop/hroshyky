@@ -63,6 +63,8 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
   because only the bot has the Telegram token.
 - eKasa is unofficial and blocks an address after about 100 lookups: one receipt at a time, and no
   lookups in tests. The `ekasa` fixture in `tests/conftest.py` replaces it.
+- `domains/imports` reads the owner's old spreadsheet. An import moves the opening balances, so that
+  today's balances stay; `imported_rows` has a key for each row, so that none is imported twice.
 - The bot saves an expense at once and offers corrections after it, so there are no drafts.
 
 ## Rules
