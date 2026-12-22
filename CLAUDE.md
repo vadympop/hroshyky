@@ -56,6 +56,13 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
   buttons.
 - A transaction has one entry for each wallet it changes, negative when money leaves. A balance is
   the opening balance plus the entries (`WalletsService.balances`) and is never stored.
+- A bill is the receipt behind one transaction, with its items. The user can correct the transaction;
+  the bill keeps what the receipt says. An item without a category has that of the transaction.
+- `BillsService.scan` asks eKasa (`domains/bills/ekasa.py`). A receipt it does not have yet becomes a
+  `ReceiptLookup`: the worker retries it, and the bot reports the result (`bot/utils/receipt_news.py`),
+  because only the bot has the Telegram token.
+- eKasa is unofficial and blocks an address after about 100 lookups: one receipt at a time, and no
+  lookups in tests. The `ekasa` fixture in `tests/conftest.py` replaces it.
 - The bot saves an expense at once and offers corrections after it, so there are no drafts.
 
 ## Rules

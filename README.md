@@ -3,7 +3,7 @@
 Personal expense tracker with receipt scanning. A Telegram bot comes first, a web panel later.
 
 Status: the bot records expenses, income and transfers in EUR and UAH wallets, in Ukrainian and
-English. People join by invitation. Reading receipts by their QR code is the next step.
+English, and reads Slovak receipts by their QR code. People join by invitation.
 
 ## Run it
 
@@ -63,14 +63,26 @@ The bot asks for a category the first time, and uses it again for the same note.
 record change the amount, category, wallet, date or note, split an expense between wallets, or delete
 the record. Income, transfers and the history are in the menu; ⚖️ in a wallet corrects its balance.
 
+### Receipts
+
+Send a photo of the QR code on a Slovak receipt. The bot gets the receipt from eKasa, the system of
+the Financial Administration, and saves the expense with all its items. The code can be a little
+curled. If the bot cannot read it, send the photo as a file, or type the `UID` printed near the code.
+
+A shop can take up to 96 hours to report a receipt. Until then the worker asks again, less and less
+often, and the bot writes when the receipt appears. The total can be entered in the meantime.
+
+eKasa has no official interface for programs. It is known to block an address for a while after
+about 100 lookups, and all users of one server share its address.
+
 ## Layout
 
 | Path | What it is |
 | --- | --- |
 | `src/hroshyky/bot` | Telegram bot (aiogram, webhook or long polling) |
 | `src/hroshyky/api` | HTTP API (FastAPI), only `/health` for now |
-| `src/hroshyky/worker` | Background jobs: receipt lookups and exchange rates will go here |
-| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories, transactions |
+| `src/hroshyky/worker` | Background jobs: retries receipt lookups; exchange rates will go here |
+| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories, transactions, bills |
 | `src/hroshyky/core` | Settings, logging and database access |
 | `migrations` | Alembic migrations |
 
