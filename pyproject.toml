@@ -10,6 +10,7 @@ dependencies = [
     "alembic>=1.20,<2",
     "asyncpg>=0.32,<0.33",
     "fastapi>=0.168,<0.169",
+    "openpyxl>=3.1,<4",
     "pydantic-settings>=2.16,<3",
     "sqlalchemy[asyncio]>=2.1,<2.2",
     # Windows has no time zone data of its own.
@@ -24,6 +25,7 @@ dev = [
     "pytest>=9.2,<10",
     "pytest-asyncio>=1.5,<2",
     "ruff>=0.17.8,<0.18",
+    "types-openpyxl>=3.1.5.20261220",
 ]
 
 [build-system]
