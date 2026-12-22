@@ -4,6 +4,7 @@ from hroshyky.bot.handlers import (
     categories,
     entry,
     fallback,
+    imports,
     invitations,
     language,
     registration,
@@ -28,6 +29,7 @@ def create_router() -> Router:
         invitations.create_router(),
         transactions.create_router(),
         transfers.create_router(),
+        imports.create_router(),
         entry.create_router(),
         fallback.create_router(),
     )

@@ -7,9 +7,18 @@ from typing import Any
 from aiogram import Bot, Dispatcher
 from aiogram.client.session.base import BaseSession
 from aiogram.enums import ChatType
-from aiogram.methods import AnswerCallbackQuery, EditMessageText, GetMe, SendMessage, TelegramMethod
+from aiogram.methods import (
+    AnswerCallbackQuery,
+    EditMessageText,
+    GetFile,
+    GetMe,
+    SendMessage,
+    TelegramMethod,
+)
 from aiogram.types import (
     CallbackQuery,
+    Document,
+    File,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     Message,
@@ -31,6 +40,8 @@ class RecordingSession(BaseSession):
         super().__init__()
         self.calls: list[TelegramMethod[Any]] = []
         self.error: Exception | None = None
+        # The content of sent files by ID.
+        self.files: dict[str, bytes] = {}
 
     async def make_request(
         self, bot: Bot, method: TelegramMethod[Any], timeout: int | None = None
@@ -40,11 +51,12 @@ class RecordingSession(BaseSession):
             raise self.error
         if isinstance(method, GetMe):
             return User(id=1, is_bot=True, first_name="hroshyky", username=BOT_NAME)
+        if isinstance(method, GetFile):
+            return File(file_id=method.file_id, file_unique_id="1", file_path=method.file_id)
         return None
 
-    async def stream_content(self, *args: Any, **kwargs: Any) -> AsyncGenerator[bytes]:
-        raise NotImplementedError
-        yield b""
+    async def stream_content(self, url: str, *args: Any, **kwargs: Any) -> AsyncGenerator[bytes]:
+        yield self.files[url.rsplit("/", 1)[-1]]
 
     async def close(self) -> None:
         pass
@@ -68,6 +80,19 @@ class Chat:
     async def send(self, text: str | None) -> list[str]:
         """Send a message and return the texts the bot answers with."""
         return await self._feed(Update(update_id=1, message=self._message(text, self._person)))
+
+    async def send_file(self, name: str, content: bytes, size: int | None = None) -> list[str]:
+        """Send a file. `size` is what Telegram says about it, if not the truth."""
+        file_id = f"file{len(self.telegram.files)}"
+        self.telegram.files[file_id] = content
+        document = Document(
+            file_id=file_id,
+            file_unique_id=file_id,
+            file_name=name,
+            file_size=len(content) if size is None else size,
+        )
+        message = self._message(None, self._person).model_copy(update={"document": document})
+        return await self._feed(Update(update_id=1, message=message))
 
     async def tap(self, label: str) -> list[str]:
         """Tap a button under the bot's last message that has buttons."""
