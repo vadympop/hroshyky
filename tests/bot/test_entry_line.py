@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from hroshyky.bot.entry_line import EntryLine, parse_entry, take_wallet
+from hroshyky.bot.utils.entry_line import EntryLine, parse_entry, take_wallet
 from hroshyky.domains.wallets.enums import Currency, WalletType
 from hroshyky.domains.wallets.models import Wallet
 

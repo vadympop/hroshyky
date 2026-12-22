@@ -4,7 +4,7 @@ from string import Formatter
 
 import pytest
 
-from hroshyky.bot.texts import EN, TEXTS, UK, Texts
+from hroshyky.bot.utils.texts import EN, TEXTS, UK, Texts
 from hroshyky.core.exceptions import DomainError
 from hroshyky.domains import services  # noqa: F401 - loads every domain and its errors
 from hroshyky.domains.categories.enums import DefaultCategory

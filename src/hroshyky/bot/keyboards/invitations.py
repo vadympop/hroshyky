@@ -5,8 +5,8 @@ from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from hroshyky.bot.formatting import format_date
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.formatting import format_date
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.invitations.models import Invitation
 
 

@@ -4,7 +4,7 @@ import datetime
 import re
 from decimal import Decimal
 
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.categories.models import Category
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.models import Transaction

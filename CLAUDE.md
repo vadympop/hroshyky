@@ -11,13 +11,16 @@ The tests need PostgreSQL 18, Redis and `DB_PASSWORD` in the environment; see "D
 [README.md](README.md). They recreate their own `hroshyky_test` database.
 
 ```sh
-uv sync
-uv run pytest                      # one file: uv run pytest tests/bot/test_wallets.py
-uv run ruff check --fix && uv run ruff format
-uv run mypy
-uv run alembic revision --autogenerate -m "add wallets"
-uv run alembic upgrade head
+make install
+make check                         # lint, types and tests, the same as CI
+make test t=tests/bot/test_wallets.py
+make format
+make migration m="add wallets"
+make migrate
 ```
+
+The [Makefile](Makefile) has the commands behind these names. Its recipes must also work on Windows, so
+they use no Unix tools.
 
 Lint, format, types and tests must pass before every push. CI runs the same checks.
 
@@ -27,6 +30,9 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
   business rules go in `domains`, which all three can import. `domains` never imports from them.
 - `domains/<name>` holds `models`, `repository`, `service`, `enums` and `exceptions`. Services own the
   rules and transactions (`async with self._uow`); repositories only query and flush.
+- Repositories inherit `add`, `add_many` and `delete` from `BaseRepository` in
+  `core/database/repository.py`. Tables with a `user_id` inherit from `UserOwned`, and their
+  repositories get `get` and `get_many` from `UserOwnedRepository`.
 - `Services.from_session(session)` in `domains/services.py` wires everything up. Add new services there.
 - Services raise subclasses of `DomainError`. Each needs a text in `Texts.errors`; the bot's
   `ErrorsMiddleware` shows it.
@@ -42,7 +48,9 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
 - Nobody can join without an invitation, and only accounts with `users.is_owner` can create one. The
   owner's own link comes from `python -m hroshyky.bot.owner_link`. In tests, use `register` from
   `tests/conftest.py` to get an account.
-- Bot dialogs are aiogram states kept in Redis for a day (`bot/storage.py`), so their data must be
+- The root of `bot` holds only what starts the bot; texts, formatting, filters and other helpers are in
+  `bot/utils`.
+- Bot dialogs are aiogram states kept in Redis for a day (`bot/utils/storage.py`), so their data must be
   JSON: a `Decimal` goes in as text. Tests keep them in memory.
 - A handler that waits for typed text uses the `Answer` filter, which leaves out commands and menu
   buttons.
@@ -55,7 +63,7 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
 - Money is `Decimal` in Python and `numeric` in PostgreSQL, never float.
 - Every table with user data has `user_id`, and every query on it filters by `user_id`.
 - A user is an internal account. The Telegram ID is only one of its linked logins, never the key.
-- Every bot text exists in Ukrainian and English, in `bot/texts.py`.
+- Every bot text exists in Ukrainian and English, in `bot/utils/texts.py`.
 - The bot answers in private chats only.
 - Never edit a migration that is already on `main`; add a new one.
 - Secrets come from environment variables. Never commit them, and never commit real receipts.

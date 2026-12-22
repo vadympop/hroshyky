@@ -6,7 +6,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.methods import SendMessage, SetWebhook
 from aiohttp.test_utils import TestClient, TestServer
 
-from hroshyky.bot.texts import EN
+from hroshyky.bot.utils.texts import EN
 from hroshyky.bot.webhook import create_webhook_app
 from tests.bot.chat import RecordingSession
 

@@ -3,9 +3,9 @@ from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
 
-from hroshyky.bot.filters import MenuButton
-from hroshyky.bot.formatting import category_name
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.filters import MenuButton
+from hroshyky.bot.utils.formatting import category_name
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.models import User
 

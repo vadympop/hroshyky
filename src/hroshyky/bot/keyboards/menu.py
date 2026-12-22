@@ -6,7 +6,7 @@ from aiogram.types import (
     ReplyKeyboardMarkup,
 )
 
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.users.enums import Language
 from hroshyky.domains.users.models import User
 

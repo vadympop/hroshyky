@@ -6,7 +6,7 @@ from aiogram.types import CallbackQuery, Message
 from aiogram.types import User as TelegramUser
 
 from hroshyky.bot.keyboards import menu
-from hroshyky.bot.texts import TEXTS, Texts
+from hroshyky.bot.utils.texts import TEXTS, Texts
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.enums import Language
 

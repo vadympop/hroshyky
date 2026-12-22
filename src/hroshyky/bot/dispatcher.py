@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from hroshyky.bot.handlers import create_router
 from hroshyky.bot.middlewares.context import ContextMiddleware
 from hroshyky.bot.middlewares.errors import ErrorsMiddleware
-from hroshyky.bot.texts import EN, UK, Texts
+from hroshyky.bot.utils.texts import EN, UK, Texts
 
 logger = logging.getLogger(__name__)
 

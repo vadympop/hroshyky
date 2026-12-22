@@ -5,8 +5,8 @@ from aiogram import Dispatcher
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hroshyky.bot.dispatcher import create_dispatcher
-from hroshyky.bot.storage import create_storage
-from hroshyky.bot.texts import EN
+from hroshyky.bot.utils.storage import create_storage
+from hroshyky.bot.utils.texts import EN
 from hroshyky.core.config import BotSettings
 from tests.bot.chat import Chat, add_wallet, plain
 

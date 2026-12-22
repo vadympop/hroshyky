@@ -6,8 +6,8 @@ from aiogram.filters.callback_data import CallbackData
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from hroshyky.bot.formatting import category_name, transaction_label, wallet_title
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.formatting import category_name, transaction_label, wallet_title
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.categories.models import Category
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.models import Transaction

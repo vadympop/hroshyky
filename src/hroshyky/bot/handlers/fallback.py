@@ -2,7 +2,7 @@ from aiogram import Router
 from aiogram.types import CallbackQuery, Message
 
 from hroshyky.bot.keyboards import menu
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.users.models import User
 
 

@@ -60,7 +60,7 @@ class TransactionsService:
         last = await self._transactions.last_wallet(user_id, currency)
         if last is not None:
             return last
-        for wallet in await self._wallets.list_for_user(user_id):
+        for wallet in await self._wallets.get_many(user_id):
             if not wallet.is_archived and currency in (None, wallet.currency):
                 return wallet
         return None

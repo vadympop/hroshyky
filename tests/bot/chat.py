@@ -19,7 +19,7 @@ from aiogram.types import (
 )
 from aiogram.types import Chat as TelegramChat
 
-from hroshyky.bot.texts import EN
+from hroshyky.bot.utils.texts import EN
 
 BOT_NAME = "hroshyky_test_bot"
 

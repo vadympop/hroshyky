@@ -1,21 +1,16 @@
 import datetime
 
 from sqlalchemy import delete, select, update
-from sqlalchemy.ext.asyncio import AsyncSession
 
+from hroshyky.core.database.repository import BaseRepository
 from hroshyky.domains.invitations.models import Invitation
 
 
-class InvitationsRepository:
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
-
-    async def add(self, invitation: Invitation) -> None:
-        self._session.add(invitation)
-        await self._session.flush()
+class InvitationsRepository(BaseRepository[Invitation]):
+    """Not `UserOwnedRepository`: a link created on the server belongs to nobody."""
 
     async def list_open(self, user_id: int, now: datetime.datetime) -> list[Invitation]:
-        result = await self._session.scalars(
+        return await self._all(
             select(Invitation)
             .where(
                 Invitation.user_id == user_id,
@@ -24,17 +19,15 @@ class InvitationsRepository:
             )
             .order_by(Invitation.id)
         )
-        return list(result)
 
     async def list_used(self, user_id: int, limit: int) -> list[Invitation]:
         """Newest first."""
-        result = await self._session.scalars(
+        return await self._all(
             select(Invitation)
             .where(Invitation.user_id == user_id, Invitation.used_at.is_not(None))
             .order_by(Invitation.used_at.desc())
             .limit(limit)
         )
-        return list(result)
 
     async def delete_unused(self, user_id: int, invitation_id: int) -> bool:
         deleted = await self._session.scalar(

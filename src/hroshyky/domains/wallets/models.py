@@ -3,13 +3,13 @@ import datetime
 from sqlalchemy import ForeignKey, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from hroshyky.core.database.base_model import Base, BigInt, BigIntPk, Money
+from hroshyky.core.database.base_model import BigInt, Money, UserOwned
 from hroshyky.domains.wallets.enums import Currency, WalletType
 
 NAME_MAX_LENGTH = 32
 
 
-class Wallet(Base):
+class Wallet(UserOwned):
     __tablename__ = "wallets"
     __table_args__ = (
         # An archived wallet gives its name back.
@@ -22,7 +22,6 @@ class Wallet(Base):
         ),
     )
 
-    id: Mapped[BigIntPk]
     user_id: Mapped[BigInt] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH))
     type: Mapped[WalletType]

@@ -8,13 +8,13 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from hroshyky.bot.filters import Answer, MenuButton
-from hroshyky.bot.formatting import parse_money, wallet_details
 from hroshyky.bot.handlers.common import show
 from hroshyky.bot.keyboards import wallets as keyboards
 from hroshyky.bot.keyboards.common import with_cancel
 from hroshyky.bot.keyboards.wallets import OpenScreen, WalletAction, WalletButton, WalletsScreen
-from hroshyky.bot.texts import Texts
+from hroshyky.bot.utils.filters import Answer, MenuButton
+from hroshyky.bot.utils.formatting import parse_money, wallet_details
+from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.models import User
 from hroshyky.domains.wallets.enums import Currency, WalletType

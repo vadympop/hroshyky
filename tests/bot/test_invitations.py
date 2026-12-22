@@ -3,7 +3,7 @@ import re
 import pytest
 from aiogram import Dispatcher
 
-from hroshyky.bot.texts import EN
+from hroshyky.bot.utils.texts import EN
 from hroshyky.domains.invitations.exceptions import (
     InvalidInvitationError,
     InvitationNotFoundError,
