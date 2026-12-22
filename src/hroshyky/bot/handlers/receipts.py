@@ -15,6 +15,7 @@ from hroshyky.bot.handlers.common import saved_transaction, show
 from hroshyky.bot.keyboards import receipts as keyboards
 from hroshyky.bot.keyboards.common import with_cancel
 from hroshyky.bot.keyboards.receipts import LookupAction, LookupButton
+from hroshyky.bot.utils.consts import MAX_PHOTO_SIZE
 from hroshyky.bot.utils.filters import Answer, HasReceiptCode
 from hroshyky.bot.utils.formatting import parse_money
 from hroshyky.bot.utils.texts import Texts
@@ -23,9 +24,6 @@ from hroshyky.domains.bills.qr import find_receipt_code
 from hroshyky.domains.bills.receipt import ReceiptCode
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.models import User
-
-# https://core.telegram.org/bots/api#getfile
-MAX_FILE_SIZE = 20 * 1024 * 1024
 
 
 class EnterTotal(StatesGroup):
@@ -56,7 +54,7 @@ async def receive_photo(
     user: User,
     t: Texts,
 ) -> None:
-    if (photo.file_size or 0) > MAX_FILE_SIZE:
+    if (photo.file_size or 0) > MAX_PHOTO_SIZE:
         await message.answer(t.photo_too_large)
         return
     async with ChatActionSender.typing(message.chat.id, bot):

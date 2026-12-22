@@ -5,7 +5,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
-from hroshyky.domains.wallets.enums import Currency, WalletType
+from hroshyky.bot.utils.consts import CURRENCY_WORDS, WALLET_TYPE_WORDS
+from hroshyky.domains.wallets.enums import Currency
 from hroshyky.domains.wallets.models import Wallet
 
 # Up to 12 digits before the separator, which is what the database column holds.
@@ -15,19 +16,6 @@ _LINE = re.compile(
     r"(?:\s+(?P<text>.*))?",
     re.IGNORECASE,
 )
-_CURRENCIES = {
-    "€": Currency.EUR,
-    "eur": Currency.EUR,
-    "євро": Currency.EUR,
-    "₴": Currency.UAH,
-    "uah": Currency.UAH,
-    "грн": Currency.UAH,
-}
-# What people call a wallet instead of its name.
-_TYPE_WORDS = {
-    WalletType.CASH: {"cash", "готівка", "готівкою", "нал", "налік"},
-    WalletType.CARD: {"card", "картка", "карткою"},
-}
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,7 +35,7 @@ def parse_entry(line: str) -> EntryLine | None:
     currency = (match["currency"] or "").lower().rstrip(".")
     return EntryLine(
         amount=Decimal(f"{whole}.{match['cents'] or '0'}"),
-        currency=_CURRENCIES.get(currency),
+        currency=CURRENCY_WORDS.get(currency),
         text=(match["text"] or "").strip(),
     )
 
@@ -63,7 +51,7 @@ def take_wallet(text: str, wallets: Sequence[Wallet]) -> tuple[str, Wallet | Non
         name = wallet.name.casefold().split()
         if folded[-len(name) :] == name:
             return " ".join(words[: -len(name)]), wallet
-    for type_, names in _TYPE_WORDS.items():
+    for type_, names in WALLET_TYPE_WORDS.items():
         if folded and folded[-1] in names:
             same_type = [wallet for wallet in wallets if wallet.type is type_]
             if len(same_type) == 1:

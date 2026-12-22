@@ -8,6 +8,7 @@ from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hroshyky.bot.handlers.common import saved_transaction
+from hroshyky.bot.utils.consts import RECEIPT_NEWS_INTERVAL_SECONDS
 from hroshyky.bot.utils.formatting import format_date
 from hroshyky.bot.utils.texts import TEXTS
 from hroshyky.domains.bills.models import ReceiptLookup
@@ -15,11 +16,11 @@ from hroshyky.domains.services import Services
 
 logger = logging.getLogger(__name__)
 
-INTERVAL_SECONDS = 30.0
-
 
 async def tell_news_forever(
-    bot: Bot, session_factory: async_sessionmaker[AsyncSession], interval: float = INTERVAL_SECONDS
+    bot: Bot,
+    session_factory: async_sessionmaker[AsyncSession],
+    interval: float = RECEIPT_NEWS_INTERVAL_SECONDS,
 ) -> None:
     while True:
         try:
