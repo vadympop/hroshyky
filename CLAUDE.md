@@ -11,13 +11,16 @@ The tests need PostgreSQL 18, Redis and `DB_PASSWORD` in the environment; see "D
 [README.md](README.md). They recreate their own `hroshyky_test` database.
 
 ```sh
-uv sync
-uv run pytest                      # one file: uv run pytest tests/bot/test_wallets.py
-uv run ruff check --fix && uv run ruff format
-uv run mypy
-uv run alembic revision --autogenerate -m "add wallets"
-uv run alembic upgrade head
+make install
+make check                         # lint, types and tests, the same as CI
+make test t=tests/bot/test_wallets.py
+make format
+make migration m="add wallets"
+make migrate
 ```
+
+The [Makefile](Makefile) has the commands behind these names. Its recipes must also work on Windows, so
+they use no Unix tools.
 
 Lint, format, types and tests must pass before every push. CI runs the same checks.
 

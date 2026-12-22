@@ -79,21 +79,24 @@ the record. Income, transfers and the history are in the menu; ⚖️ in a walle
 You need [uv](https://docs.astral.sh/uv/). The tests need PostgreSQL 18 and Redis. They create their
 own `hroshyky_test` database, so your development data is safe.
 
-```sh
-docker run -d --name hroshyky-dev-db -p 127.0.0.1:5432:5432 \
-  -e POSTGRES_USER=hroshyky -e POSTGRES_PASSWORD=dev postgres:18
-docker run -d --name hroshyky-dev-redis -p 127.0.0.1:6379:6379 redis:8
-export DB_PASSWORD=dev
+Everyday commands are in the [Makefile](Makefile); `make` lists them. On Windows, install make with
+`winget install ezwinports.make`, or run the commands from the Makefile yourself.
 
-uv sync
-uv run alembic upgrade head
-uv run pytest
-uv run ruff check && uv run ruff format --check && uv run mypy
+Set `DB_PASSWORD=dev` in the environment or in `.env`, then:
+
+```sh
+make install
+make services     # PostgreSQL and Redis in Docker
+make migrate
+make check        # lint, types and tests, the same as CI
 ```
 
-Start one service without Docker with `uv run python -m hroshyky.api` (or `worker`, `bot`). The bot
-also needs Redis, `BOT_TOKEN` and `BOT_MODE=polling`. `REDIS_URL` changes the default address,
+`make services` gives a new database the password `dev`; for another one, use
+`make services DB_PASSWORD=...`.
+
+Start one service without Docker with `make api`, `make worker` or `make bot`. The bot also needs
+`BOT_TOKEN`, and runs by polling. `REDIS_URL` changes the default address of Redis,
 `redis://localhost:6379/0`.
 
-After changing models, create a migration with
-`uv run alembic revision --autogenerate -m "add wallets"` and read it before committing.
+After changing models, create a migration with `make migration m="add wallets"` and read it before
+committing.
