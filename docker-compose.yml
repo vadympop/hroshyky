@@ -3,6 +3,11 @@ x-app: &app
   image: hroshyky
   init: true
   restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
 
 x-app-env: &app-env
   DB_HOST: db
@@ -94,6 +99,53 @@ services:
     environment: *app-env
     depends_on: *after-migrations
 
+  # The next two are for a server. COMPOSE_PROFILES in .env turns them on.
+
+  caddy:
+    profiles: [https]
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  backup:
+    profiles: [backup]
+    build: deploy/backup
+    image: hroshyky-backup
+    init: true
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: hroshyky
+      PGDATABASE: hroshyky
+      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      BACKUP_RECIPIENT: ${BACKUP_RECIPIENT:-}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    volumes:
+      - ./backups:/backups
+      # The settings of rclone, which has to update some of them by itself.
+      - rclone-config:/config
+    healthcheck:
+      test: ["CMD", "backup", "healthy"]
+      interval: 5m
+      timeout: 10s
+      start_period: 5m
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:
   redis-data:
+  caddy-data:
+  caddy-config:
+  rclone-config:

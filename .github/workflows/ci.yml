@@ -47,6 +47,13 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest
 
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash deploy/backup/test.sh
+
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 10
