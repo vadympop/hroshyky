@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install services stop-services migrate migration bot api worker \
-	test lint types format check up down logs owner-link
+	test lint types format check up down logs owner-link update
 
 # Password of the development database that `make services` creates.
 DB_PASSWORD ?= dev
@@ -31,6 +31,7 @@ help:
 	$(info   make down               stop them, the data stays)
 	$(info   make logs               follow the logs)
 	$(info   make owner-link         print the link that makes you an owner)
+	$(info   make update             on a server: make a backup and start the newest version)
 	@cd .
 
 install:
@@ -89,3 +90,9 @@ logs:
 
 owner-link:
 	docker compose exec bot python -m hroshyky.bot.owner_link
+
+# Stops if there is no backup, because the new version can change the database.
+update:
+	git pull --ff-only
+	docker compose exec backup backup now
+	docker compose up --build -d
