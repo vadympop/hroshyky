@@ -1,5 +1,6 @@
 import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -9,6 +10,9 @@ from hroshyky.domains.categories.models import Category
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.wallets.enums import Currency
 from hroshyky.domains.wallets.models import Wallet
+
+if TYPE_CHECKING:
+    from hroshyky.domains.bills.models import Bill
 
 NOTE_MAX_LENGTH = 255
 
@@ -30,6 +34,18 @@ class Transaction(UserOwned):
     entries: Mapped[list[TransactionEntry]] = relationship(
         lazy="selectin", order_by="TransactionEntry.id", cascade="all, delete-orphan"
     )
+    # The receipt, if there is one.
+    bill: Mapped[Bill | None] = relationship(
+        "Bill",
+        lazy="selectin",
+        back_populates="transaction",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    def __init__(self, **values: Any) -> None:
+        # Otherwise reading `bill` of a transaction that was just saved would need a query.
+        super().__init__(**{"bill": None, **values})
 
     @property
     def total(self) -> Decimal:
