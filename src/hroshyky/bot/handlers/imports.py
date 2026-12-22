@@ -16,8 +16,9 @@ from hroshyky.bot.keyboards.imports import ImportAction, ImportButton, ImportWal
 from hroshyky.bot.utils import import_report
 from hroshyky.bot.utils.formatting import wallet_title
 from hroshyky.bot.utils.texts import Texts
+from hroshyky.domains.imports.consts import MAX_FILE_SIZE
 from hroshyky.domains.imports.exceptions import UnreadableFileError
-from hroshyky.domains.imports.workbook import MAX_FILE_SIZE, Workbook, read_workbook
+from hroshyky.domains.imports.workbook import Workbook, read_workbook
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.models import User
 

@@ -1,9 +1,6 @@
-from datetime import timedelta
-
 from aiogram.fsm.storage.redis import RedisStorage
 
-# An unfinished dialog is forgotten after this time.
-DIALOG_LIFETIME = timedelta(days=1)
+from hroshyky.bot.utils.consts import DIALOG_LIFETIME
 
 
 def create_storage(redis_url: str) -> RedisStorage:

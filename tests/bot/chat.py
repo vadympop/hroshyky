@@ -22,6 +22,7 @@ from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     Message,
+    PhotoSize,
     ReplyKeyboardMarkup,
     Update,
     User,
@@ -71,7 +72,7 @@ class Chat:
         type: ChatType = ChatType.PRIVATE,
     ) -> None:
         self.telegram = RecordingSession()
-        self._bot = Bot("1:test", session=self.telegram)
+        self.bot = Bot("1:test", session=self.telegram)
         self._dispatcher = dispatcher
         self._chat = TelegramChat(id=telegram_id, type=type)
         self._person = User(id=telegram_id, is_bot=False, first_name="Test", language_code=language)
@@ -81,7 +82,9 @@ class Chat:
         """Send a message and return the texts the bot answers with."""
         return await self._feed(Update(update_id=1, message=self._message(text, self._person)))
 
-    async def send_file(self, name: str, content: bytes, size: int | None = None) -> list[str]:
+    async def send_file(
+        self, name: str, content: bytes, size: int | None = None, type: str | None = None
+    ) -> list[str]:
         """Send a file. `size` is what Telegram says about it, if not the truth."""
         file_id = f"file{len(self.telegram.files)}"
         self.telegram.files[file_id] = content
@@ -89,9 +92,20 @@ class Chat:
             file_id=file_id,
             file_unique_id=file_id,
             file_name=name,
+            mime_type=type,
             file_size=len(content) if size is None else size,
         )
         message = self._message(None, self._person).model_copy(update={"document": document})
+        return await self._feed(Update(update_id=1, message=message))
+
+    async def send_photo(self, content: bytes) -> list[str]:
+        """Send a photo. Telegram offers it in two sizes, and only the larger one is good."""
+        small, large = (
+            PhotoSize(file_id=name, file_unique_id=name, width=side, height=side)
+            for name, side in (("small", 90), ("large", 1280))
+        )
+        self.telegram.files |= {"small": b"", "large": content}
+        message = self._message(None, self._person).model_copy(update={"photo": [small, large]})
         return await self._feed(Update(update_id=1, message=message))
 
     async def tap(self, label: str) -> list[str]:
@@ -128,7 +142,7 @@ class Chat:
 
     async def _feed(self, update: Update) -> list[str]:
         before = len(self.telegram.calls)
-        await self._dispatcher.feed_update(self._bot, update)
+        await self._dispatcher.feed_update(self.bot, update)
         texts = []
         for call in self.telegram.calls[before:]:
             if isinstance(call, SendMessage | EditMessageText):

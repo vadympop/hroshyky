@@ -1,14 +1,12 @@
 import secrets
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 from hroshyky.core.database.uow import UoW
+from hroshyky.domains.invitations.consts import JOINED_LIMIT, LIFETIME
 from hroshyky.domains.invitations.exceptions import InvitationNotFoundError, OwnerOnlyError
 from hroshyky.domains.invitations.models import Invitation
 from hroshyky.domains.invitations.repository import InvitationsRepository
 from hroshyky.domains.users.models import User
-
-LIFETIME = timedelta(days=7)
-JOINED_LIMIT = 20
 
 
 class InvitationsService:

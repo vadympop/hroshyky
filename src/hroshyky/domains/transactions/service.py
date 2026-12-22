@@ -1,10 +1,11 @@
 import datetime
 from decimal import Decimal
-from zoneinfo import ZoneInfo
 
 from hroshyky.core.database.uow import UoW
 from hroshyky.domains.categories.exceptions import CategoryNotFoundError
+from hroshyky.domains.categories.models import Category
 from hroshyky.domains.categories.repository import CategoriesRepository
+from hroshyky.domains.transactions.consts import FIRST_YEAR, NOTE_MAX_LENGTH, TIMEZONE
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.exceptions import (
     DifferentCurrencyError,
@@ -15,16 +16,12 @@ from hroshyky.domains.transactions.exceptions import (
     SplitAmountError,
     TransactionNotFoundError,
 )
-from hroshyky.domains.transactions.models import NOTE_MAX_LENGTH, Transaction, TransactionEntry
+from hroshyky.domains.transactions.models import Transaction, TransactionEntry
 from hroshyky.domains.transactions.repository import TransactionsRepository
 from hroshyky.domains.wallets.enums import Currency
 from hroshyky.domains.wallets.exceptions import WalletArchivedError, WalletNotFoundError
 from hroshyky.domains.wallets.models import Wallet
 from hroshyky.domains.wallets.repository import WalletsRepository
-
-# The same for everybody until users can choose their own.
-TIMEZONE = ZoneInfo("Europe/Bratislava")
-FIRST_YEAR = 2000
 
 EXPENSE, INCOME = TransactionType.EXPENSE, TransactionType.INCOME
 
@@ -69,12 +66,12 @@ class TransactionsService:
         self, user_id: int, wallet_id: int, amount: Decimal, note: str | None = None
     ) -> Transaction:
         """Save an expense for today, in the category this note had the last time."""
-        return await self._add(EXPENSE, user_id, wallet_id, amount, note)
+        return await self._save(await self.prepare(EXPENSE, user_id, wallet_id, amount, note))
 
     async def add_income(
         self, user_id: int, wallet_id: int, amount: Decimal, note: str | None = None
     ) -> Transaction:
-        return await self._add(INCOME, user_id, wallet_id, amount, note)
+        return await self._save(await self.prepare(INCOME, user_id, wallet_id, amount, note))
 
     async def transfer(
         self,
@@ -202,26 +199,35 @@ class TransactionsService:
             await self._transactions.delete(transaction)
         return transaction
 
-    async def _add(
-        self, type: TransactionType, user_id: int, wallet_id: int, amount: Decimal, note: str | None
+    async def prepare(
+        self,
+        type: TransactionType,
+        user_id: int,
+        wallet_id: int,
+        amount: Decimal,
+        note: str | None = None,
+        date: datetime.date | None = None,
     ) -> Transaction:
+        """An expense or an income that is not saved yet, for services that save more with it."""
         self._check_amount(amount)
         note = self._clean_note(note)
         wallet = await self._active_wallet(user_id, wallet_id)
         category = None
         if type is EXPENSE and note:
-            category = await self._transactions.last_category(user_id, note)
+            category = await self.usual_category(user_id, note)
         signed = -amount if type is EXPENSE else amount
-        return await self._save(
-            Transaction(
-                user_id=user_id,
-                type=type,
-                date=today(),
-                category=category,
-                note=note,
-                entries=[TransactionEntry(user_id=user_id, wallet=wallet, amount=signed)],
-            )
+        return Transaction(
+            user_id=user_id,
+            type=type,
+            date=date or today(),
+            category=category,
+            note=note,
+            entries=[TransactionEntry(user_id=user_id, wallet=wallet, amount=signed)],
         )
+
+    async def usual_category(self, user_id: int, note: str) -> Category | None:
+        """The category that expenses with this note had the last time."""
+        return await self._transactions.last_category(user_id, note)
 
     async def _save(self, transaction: Transaction) -> Transaction:
         async with self._uow:

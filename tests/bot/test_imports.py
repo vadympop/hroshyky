@@ -4,9 +4,11 @@ import pytest
 from aiogram import Dispatcher
 
 from hroshyky.bot.utils import import_report
+from hroshyky.bot.utils.consts import MESSAGE_LENGTH
 from hroshyky.bot.utils.texts import EN, UK
+from hroshyky.domains.imports.consts import MAX_FILE_SIZE
 from hroshyky.domains.imports.exceptions import UnreadableFileError
-from hroshyky.domains.imports.workbook import MAX_FILE_SIZE, Review, ReviewReason
+from hroshyky.domains.imports.workbook import Review, ReviewReason
 from hroshyky.domains.services import Services
 from tests.bot.chat import Chat, add_wallet, plain
 from tests.conftest import register
@@ -108,7 +110,7 @@ def test_long_list_takes_several_messages() -> None:
     messages = import_report.review(reviews, EN)
 
     assert len(messages) == 4
-    assert all(len(message) <= import_report.MESSAGE_LENGTH for message in messages)
+    assert all(len(message) <= MESSAGE_LENGTH for message in messages)
     text = "\n".join(messages)
     assert all(f"A{number}:" in text for number in range(50))
 

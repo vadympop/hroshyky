@@ -6,13 +6,14 @@ from decimal import Decimal
 from sqlalchemy.exc import IntegrityError
 
 from hroshyky.core.database.uow import UoW
+from hroshyky.domains.wallets.consts import NAME_MAX_LENGTH
 from hroshyky.domains.wallets.enums import Currency, WalletType
 from hroshyky.domains.wallets.exceptions import (
     InvalidWalletNameError,
     WalletNameTakenError,
     WalletNotFoundError,
 )
-from hroshyky.domains.wallets.models import NAME_MAX_LENGTH, Wallet
+from hroshyky.domains.wallets.models import Wallet
 from hroshyky.domains.wallets.repository import WalletsRepository
 
 

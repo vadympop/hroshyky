@@ -188,7 +188,7 @@ def test_broken_files_are_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     for content in (b"", b"not a spreadsheet", empty_archive.getvalue()):
         with pytest.raises(UnreadableFileError):
             read_workbook(content)
-    monkeypatch.setattr(module, "_MAX_UNPACKED_SIZE", 100)
+    monkeypatch.setattr(module, "MAX_UNPACKED_SIZE", 100)
     with pytest.raises(UnreadableFileError):
         read_workbook(spreadsheet())
 

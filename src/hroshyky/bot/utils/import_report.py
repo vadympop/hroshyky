@@ -3,14 +3,11 @@
 from collections.abc import Iterable
 from decimal import Decimal
 
+from hroshyky.bot.utils.consts import MESSAGE_LENGTH, REVIEW_LINE_LENGTH
 from hroshyky.bot.utils.formatting import format_money
 from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.imports.workbook import Review, ReviewReason, Workbook
 from hroshyky.domains.wallets.enums import Currency
-
-# Telegram takes 4096 characters.
-MESSAGE_LENGTH = 4000
-_LINE_LENGTH = 300
 
 
 def summary(new: Workbook, left_out: int, t: Texts) -> str:
@@ -38,7 +35,7 @@ def review(reviews: Iterable[Review], t: Texts) -> list[str]:
     by_reason: dict[ReviewReason, list[str]] = {}
     for found in reviews:
         line = f"• {found.sheet}, {', '.join(found.cells)}: {found.text}"
-        by_reason.setdefault(found.reason, []).append(line[:_LINE_LENGTH])
+        by_reason.setdefault(found.reason, []).append(line[:REVIEW_LINE_LENGTH])
     messages = [""]
     for reason in ReviewReason:
         if reason not in by_reason:

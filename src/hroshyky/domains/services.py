@@ -4,6 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import hroshyky.domains.models  # noqa: F401  (registers every table)
 from hroshyky.core.database.uow import UoW
+from hroshyky.domains.bills.ekasa import Ekasa
+from hroshyky.domains.bills.repository import BillsRepository, ReceiptLookupsRepository
+from hroshyky.domains.bills.service import BillsService
 from hroshyky.domains.categories.repository import CategoriesRepository
 from hroshyky.domains.categories.service import CategoriesService
 from hroshyky.domains.imports.repository import ImportsRepository
@@ -27,6 +30,7 @@ class Services:
     wallets: WalletsService
     invitations: InvitationsService
     transactions: TransactionsService
+    bills: BillsService
     imports: ImportsService
 
     @classmethod
@@ -35,13 +39,21 @@ class Services:
         categories = CategoriesRepository(session)
         invitations = InvitationsRepository(session)
         wallets = WalletsRepository(session)
+        transactions = TransactionsService(
+            TransactionsRepository(session), wallets, categories, uow
+        )
         return cls(
             users=UsersService(UsersRepository(session), categories, invitations, uow),
             categories=CategoriesService(categories),
             wallets=WalletsService(wallets, uow),
             invitations=InvitationsService(invitations, uow),
-            transactions=TransactionsService(
-                TransactionsRepository(session), wallets, categories, uow
+            transactions=transactions,
+            bills=BillsService(
+                BillsRepository(session),
+                ReceiptLookupsRepository(session),
+                transactions,
+                Ekasa(),
+                uow,
             ),
             imports=ImportsService(ImportsRepository(session), wallets, categories, uow),
         )

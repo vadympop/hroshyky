@@ -28,8 +28,11 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
 
 - `bot`, `api` and `worker` in `src/hroshyky` are three processes from one package. Keep them thin:
   business rules go in `domains`, which all three can import. `domains` never imports from them.
-- `domains/<name>` holds `models`, `repository`, `service`, `enums` and `exceptions`. Services own the
-  rules and transactions (`async with self._uow`); repositories only query and flush.
+- `domains/<name>` holds `models`, `repository`, `service`, `enums`, `exceptions` and `consts`. Services
+  own the rules and transactions (`async with self._uow`); repositories only query and flush.
+- Constants go in the `consts.py` of their package, typed with `Final`: `domains/<name>`, `core`,
+  `worker`, and `bot/utils` for the whole bot. Only patterns, and tables built from other code of a
+  module, stay in that module.
 - Repositories inherit `add`, `add_many` and `delete` from `BaseRepository` in
   `core/database/repository.py`. Tables with a `user_id` inherit from `UserOwned`, and their
   repositories get `get` and `get_many` from `UserOwnedRepository`.
@@ -56,6 +59,13 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
   buttons.
 - A transaction has one entry for each wallet it changes, negative when money leaves. A balance is
   the opening balance plus the entries (`WalletsService.balances`) and is never stored.
+- A bill is the receipt behind one transaction, with its items. The user can correct the transaction;
+  the bill keeps what the receipt says. An item without a category has that of the transaction.
+- `BillsService.scan` asks eKasa (`domains/bills/ekasa.py`). A receipt it does not have yet becomes a
+  `ReceiptLookup`: the worker retries it, and the bot reports the result (`bot/utils/receipt_news.py`),
+  because only the bot has the Telegram token.
+- eKasa is unofficial and blocks an address after about 100 lookups: one receipt at a time, and no
+  lookups in tests. The `ekasa` fixture in `tests/conftest.py` replaces it.
 - `domains/imports` reads the owner's old spreadsheet. An import moves the opening balances, so that
   today's balances stay; `imported_rows` has a key for each row, so that none is imported twice.
 - The bot saves an expense at once and offers corrections after it, so there are no drafts.

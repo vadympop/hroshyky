@@ -4,6 +4,7 @@ from aiogram.filters import Filter
 from aiogram.types import CallbackQuery, Message
 
 from hroshyky.bot.utils.texts import TEXTS, Texts
+from hroshyky.domains.bills.receipt import ReceiptCode
 from hroshyky.domains.users.models import User
 
 
@@ -20,6 +21,14 @@ class MenuButton(Filter):
 
     async def __call__(self, message: Message) -> bool:
         return message.text in self._labels
+
+
+class HasReceiptCode(Filter):
+    """A text with the code of a receipt, typed or copied from a scanner. Gives it as `code`."""
+
+    async def __call__(self, message: Message) -> bool | dict[str, ReceiptCode]:
+        code = ReceiptCode.find(message.text or "")
+        return {"code": code} if code else False
 
 
 class Answer(Filter):

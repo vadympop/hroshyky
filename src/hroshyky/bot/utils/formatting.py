@@ -4,21 +4,18 @@ import datetime
 import re
 from decimal import Decimal
 
+from hroshyky.bot.utils.consts import ITEMS_LENGTH, LABEL_LENGTH, NBSP, SYMBOLS, WALLET_ICONS
 from hroshyky.bot.utils.texts import Texts
+from hroshyky.domains.bills.models import Bill, BillItem
 from hroshyky.domains.categories.models import Category
 from hroshyky.domains.transactions.enums import TransactionType
 from hroshyky.domains.transactions.models import Transaction
-from hroshyky.domains.wallets.enums import Currency, WalletType
+from hroshyky.domains.wallets.enums import Currency
 from hroshyky.domains.wallets.models import Wallet
-
-NBSP = "\N{NO-BREAK SPACE}"
-SYMBOLS = {Currency.EUR: "€", Currency.UAH: "₴"}
-WALLET_ICONS = {WalletType.CARD: "💳", WalletType.CASH: "💵", WalletType.OTHER: "👛"}
 
 # Up to 12 digits before the separator, which is what the database column holds.
 _AMOUNT = re.compile(r"([+-]?[0-9]{1,12})(?:[.,]([0-9]{1,2}))?")
 _DATE = re.compile(r"([0-9]{1,2})[./]([0-9]{1,2})(?:[./]([0-9]{4}|[0-9]{2}))?\.?")
-_LABEL_LENGTH = 40
 
 
 def format_date(date: datetime.date) -> str:
@@ -100,7 +97,40 @@ def transaction_details(transaction: Transaction, t: Texts) -> str:
     lines.append(f"📅 {format_date(transaction.date)}")
     if transaction.note:
         lines.append(f"📝 {transaction.note}")
+    if transaction.bill:
+        lines += _bill_summary(transaction.bill, transaction, t)
     return "\n".join(lines)
+
+
+def bill_items(bill: Bill, t: Texts) -> str:
+    """Everything that was bought, one thing in a line."""
+    lines = [_bill_item(item, t) for item in bill.items]
+    length = 0
+    for index, line in enumerate(lines):
+        length += len(line) + 1
+        if length > ITEMS_LENGTH:
+            lines[index:] = [t.items_more.format(count=len(lines) - index)]
+            break
+    return "\n".join(lines)
+
+
+def _bill_summary(bill: Bill, transaction: Transaction, t: Texts) -> list[str]:
+    lines = [t.items_count.format(count=len(bill.items))] if bill.items else []
+    # The user has changed the amount, or had entered it before the receipt was found.
+    if transaction.currency is Currency.EUR and abs(bill.total) != transaction.total:
+        lines.append(t.receipt_total.format(total=format_money(bill.total, Currency.EUR)))
+    return lines
+
+
+def _bill_item(item: BillItem, t: Texts) -> str:
+    quantity = ""
+    if item.quantity != 1:
+        number = f"{item.quantity.normalize():f}".replace(".", ",")
+        quantity = f", {number}{NBSP}{t.units[item.unit]}"
+    line = f"• {item.name}{quantity}: {format_money(item.total, Currency.EUR)}"
+    if item.discount:
+        line += f" ({t.item_discount.format(amount=format_money(item.discount, Currency.EUR))})"
+    return line
 
 
 def transaction_label(transaction: Transaction, today: datetime.date, t: Texts) -> str:
@@ -119,4 +149,4 @@ def transaction_label(transaction: Transaction, today: datetime.date, t: Texts) 
         if category:
             name = category_name(category, t)
     label = f"{day}  {amount}  {transaction.note or name}"
-    return label if len(label) <= _LABEL_LENGTH else f"{label[: _LABEL_LENGTH - 1]}…"
+    return label if len(label) <= LABEL_LENGTH else f"{label[: LABEL_LENGTH - 1]}…"

@@ -20,16 +20,15 @@ from hroshyky.bot.keyboards.transactions import (
     TransactionButton,
     WalletChoice,
 )
+from hroshyky.bot.utils.consts import HISTORY_PAGE_SIZE
 from hroshyky.bot.utils.filters import Answer, MenuButton
-from hroshyky.bot.utils.formatting import parse_date, parse_money, transaction_details
+from hroshyky.bot.utils.formatting import bill_items, parse_date, parse_money, transaction_details
 from hroshyky.bot.utils.texts import Texts
 from hroshyky.domains.categories.exceptions import CategoryNotFoundError
 from hroshyky.domains.services import Services
 from hroshyky.domains.transactions.models import Transaction
 from hroshyky.domains.transactions.service import today
 from hroshyky.domains.users.models import User
-
-PAGE_SIZE = 10
 
 
 class EditTransaction(StatesGroup):
@@ -58,6 +57,7 @@ def create_router() -> Router:
         (TransactionAction.DATE, ask_date),
         (TransactionAction.NOTE, ask_note),
         (TransactionAction.REMOVE_NOTE, remove_note),
+        (TransactionAction.ITEMS, show_items),
         (TransactionAction.DELETE, delete),
     ):
         callback.register(handler, TransactionButton.filter(F.action == action))
@@ -94,13 +94,13 @@ async def _show_page(
     event: Message | CallbackQuery, offset: int, services: Services, user: User, t: Texts
 ) -> None:
     # One more than fits, to know if there is another page.
-    found = await services.transactions.list_latest(user.id, PAGE_SIZE + 1, offset)
-    newer = max(offset - PAGE_SIZE, 0) if offset else None
-    older = offset + PAGE_SIZE if len(found) > PAGE_SIZE else None
+    found = await services.transactions.list_latest(user.id, HISTORY_PAGE_SIZE + 1, offset)
+    newer = max(offset - HISTORY_PAGE_SIZE, 0) if offset else None
+    older = offset + HISTORY_PAGE_SIZE if len(found) > HISTORY_PAGE_SIZE else None
     await show(
         event,
         t.history if found else t.no_history,
-        keyboards.history(found[:PAGE_SIZE], today(), newer, older, t),
+        keyboards.history(found[:HISTORY_PAGE_SIZE], today(), newer, older, t),
     )
 
 
@@ -260,6 +260,20 @@ async def remove_note(
     await state.clear()
     transaction = await services.transactions.set_note(user.id, callback_data.transaction_id, "")
     await _show_transaction(callback, transaction, t)
+
+
+async def show_items(
+    callback: CallbackQuery,
+    callback_data: TransactionButton,
+    state: FSMContext,
+    services: Services,
+    user: User,
+    t: Texts,
+) -> None:
+    await state.clear()
+    transaction = await services.transactions.get(user.id, callback_data.transaction_id)
+    items = bill_items(transaction.bill, t) if transaction.bill else ""
+    await _ask(callback, transaction, items, keyboards.back(transaction, t), t)
 
 
 async def delete(

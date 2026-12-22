@@ -7,6 +7,7 @@ from hroshyky.bot.handlers import (
     imports,
     invitations,
     language,
+    receipts,
     registration,
     start,
     transactions,
@@ -23,6 +24,8 @@ def create_router() -> Router:
     registered.callback_query.filter(IsRegistered())
     registered.include_routers(
         start.create_router(),
+        # Before the dialogs: a receipt is never an answer to a question about something else.
+        receipts.create_router(),
         language.create_router(),
         categories.create_router(),
         wallets.create_router(),

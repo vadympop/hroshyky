@@ -7,12 +7,10 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from hroshyky.core.database.base_model import BigInt, Money, UserOwned
+from hroshyky.domains.bills.consts import CODE_MAX_LENGTH, NAME_MAX_LENGTH
 from hroshyky.domains.bills.enums import BillSource, ItemType, Unit
 from hroshyky.domains.categories.models import Category
 from hroshyky.domains.transactions.models import Transaction
-
-NAME_MAX_LENGTH = 255
-CODE_MAX_LENGTH = 128
 
 
 class Bill(UserOwned):
@@ -39,7 +37,8 @@ class Bill(UserOwned):
     # The receipt as it arrived, so that it can be read again when the parser improves.
     payload: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True), deferred=True)
 
-    transaction: Mapped[Transaction] = relationship(lazy="selectin", back_populates="bill")
+    # A transaction loads its bill, not the other way round.
+    transaction: Mapped[Transaction] = relationship(lazy="raise_on_sql", back_populates="bill")
     items: Mapped[list[BillItem]] = relationship(
         lazy="selectin",
         order_by="BillItem.id",

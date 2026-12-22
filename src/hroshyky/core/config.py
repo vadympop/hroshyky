@@ -7,8 +7,7 @@ from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
-# https://core.telegram.org/bots/api#setwebhook
-TELEGRAM_PORTS = (443, 80, 88, 8443)
+from hroshyky.core.consts import TELEGRAM_PORTS
 
 
 class Settings(BaseSettings):

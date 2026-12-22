@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hroshyky.domains.categories.enums import DEFAULT_TREE
+from hroshyky.domains.categories.consts import DEFAULT_TREE
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.enums import Language
 from tests.conftest import register
