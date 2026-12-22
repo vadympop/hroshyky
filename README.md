@@ -63,6 +63,16 @@ The bot asks for a category the first time, and uses it again for the same note.
 record change the amount, category, wallet, date or note, split an expense between wallets, or delete
 the record. Income, transfers and the history are in the menu; ⚖️ in a wallet corrects its balance.
 
+### Importing old expenses
+
+The bot can import one particular Excel layout, the one its owner used before: a sheet for each month,
+titled like `Витрати 2025 Січень`, with a table of purchases and a list of other expenses. Send it the
+`.xlsx` file. It shows the total of each month and every row it could not read, asks which wallet is
+behind each name in the file, and imports only after you confirm.
+
+The balances of the wallets stay as they are, because the expenses are in the past. Sending the file
+again imports only its new rows, and `/import` can delete everything that was imported.
+
 ## Layout
 
 | Path | What it is |
@@ -70,7 +80,7 @@ the record. Income, transfers and the history are in the menu; ⚖️ in a walle
 | `src/hroshyky/bot` | Telegram bot (aiogram, webhook or long polling) |
 | `src/hroshyky/api` | HTTP API (FastAPI), only `/health` for now |
 | `src/hroshyky/worker` | Background jobs: receipt lookups and exchange rates will go here |
-| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories, transactions |
+| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories, transactions, imports |
 | `src/hroshyky/core` | Settings, logging and database access |
 | `migrations` | Alembic migrations |
 

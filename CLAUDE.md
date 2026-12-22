@@ -56,6 +56,8 @@ Lint, format, types and tests must pass before every push. CI runs the same chec
   buttons.
 - A transaction has one entry for each wallet it changes, negative when money leaves. A balance is
   the opening balance plus the entries (`WalletsService.balances`) and is never stored.
+- `domains/imports` reads the owner's old spreadsheet. An import moves the opening balances, so that
+  today's balances stay; `imported_rows` has a key for each row, so that none is imported twice.
 - The bot saves an expense at once and offers corrections after it, so there are no drafts.
 
 ## Rules
