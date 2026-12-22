@@ -21,7 +21,10 @@ class TransactionsRepository(UserOwnedRepository[Transaction]):
         )
 
     async def last_wallet(self, user_id: int, currency: Currency | None) -> Wallet | None:
-        """The active wallet of the latest expense or income, optionally in one currency."""
+        """The active wallet of the latest expense or income, optionally in one currency.
+
+        The date comes before the ID, because an import adds old expenses with new IDs.
+        """
         query = (
             select(Wallet)
             .join(TransactionEntry, TransactionEntry.wallet_id == Wallet.id)
@@ -31,7 +34,7 @@ class TransactionsRepository(UserOwnedRepository[Transaction]):
                 Transaction.type.in_([TransactionType.EXPENSE, TransactionType.INCOME]),
                 Wallet.archived_at.is_(None),
             )
-            .order_by(Transaction.id.desc(), TransactionEntry.id)
+            .order_by(Transaction.date.desc(), Transaction.id.desc(), TransactionEntry.id)
             .limit(1)
         )
         if currency is not None:
@@ -49,7 +52,7 @@ class TransactionsRepository(UserOwnedRepository[Transaction]):
                 Transaction.type == TransactionType.EXPENSE,
                 func.lower(Transaction.note) == func.lower(note),
             )
-            .order_by(Transaction.id.desc())
+            .order_by(Transaction.date.desc(), Transaction.id.desc())
             .limit(1)
         )
         return category
