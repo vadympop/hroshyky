@@ -59,7 +59,8 @@ class BillsService:
         """
         bill = await self._bills.get_by_code(user_id, code.text)
         if bill is not None:
-            return Scan(ScanStatus.ALREADY_SAVED, bill.transaction)
+            transaction = await self._transactions.get(user_id, bill.transaction_id)
+            return Scan(ScanStatus.ALREADY_SAVED, transaction)
         lookup = await self._lookups.get_by_code(user_id, code.text)
         if lookup is None or lookup.transaction is None:
             # Without a wallet there is no need to ask eKasa.
@@ -80,10 +81,13 @@ class BillsService:
                 lookup = await self._lookups.lock(user_id, lookup.id)
                 bill = await self._bills.get_by_code(user_id, code.text)
             if bill is None:
-                bill = await self._save(user_id, code, receipt, payload, lookup)
+                transaction = await self._save(user_id, code, receipt, payload, lookup)
                 if lookup is not None:
                     await self._lookups.delete(lookup)
-        return Scan(ScanStatus.SAVED, bill.transaction)
+            else:
+                # The worker has saved it a moment ago.
+                transaction = await self._transactions.get(user_id, bill.transaction_id)
+        return Scan(ScanStatus.SAVED, transaction)
 
     async def enter_total(self, user_id: int, lookup_id: int, amount: Decimal) -> Transaction:
         """Save the expense of a receipt that eKasa does not have yet. Its items come later."""
@@ -127,8 +131,9 @@ class BillsService:
                     lookup = await self._lookups.lock(user_id, lookup_id)
                     # Otherwise the user was faster: scanned it again or cancelled it.
                     if lookup is not None and lookup.next_attempt_at is not None:
-                        bill = await self._save(user_id, code, receipt, payload, lookup)
-                        lookup.transaction = bill.transaction
+                        lookup.transaction = await self._save(
+                            user_id, code, receipt, payload, lookup
+                        )
                         lookup.next_attempt_at = None
                 return True
             except DomainError as error:
@@ -179,7 +184,7 @@ class BillsService:
         receipt: Receipt,
         payload: dict[str, Any] | None,
         lookup: ReceiptLookup | None,
-    ) -> Bill:
+    ) -> Transaction:
         transaction = lookup.transaction if lookup else None
         if transaction is None:
             transaction = await self._new_transaction(user_id, receipt)
@@ -204,7 +209,7 @@ class BillsService:
             items=_bill_items(user_id, receipt),
         )
         await self._bills.add(bill)
-        return bill
+        return transaction
 
     async def _new_transaction(self, user_id: int, receipt: Receipt) -> Transaction:
         if not receipt.total:

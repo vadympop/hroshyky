@@ -1,6 +1,7 @@
 """Made-up receipts. Real ones must never get into the repository."""
 
 import io
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import cv2
@@ -63,9 +64,14 @@ class FakeEkasa:
         self.receipts: dict[str, dict[str, Any]] = {}
         self.down = False
         self.questions = 0
+        # Runs once, while the next question waits for its answer.
+        self.meanwhile: Callable[[], Awaitable[object]] | None = None
 
     async def find(self, code: ReceiptCode) -> dict[str, Any] | None:
         self.questions += 1
+        meanwhile, self.meanwhile = self.meanwhile, None
+        if meanwhile:
+            await meanwhile()
         if self.down:
             raise EkasaUnavailableError
         return self.receipts.get(code.text)

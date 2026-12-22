@@ -39,7 +39,8 @@ class Bill(UserOwned):
     # The receipt as it arrived, so that it can be read again when the parser improves.
     payload: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True), deferred=True)
 
-    transaction: Mapped[Transaction] = relationship(lazy="selectin", back_populates="bill")
+    # A transaction loads its bill, not the other way round.
+    transaction: Mapped[Transaction] = relationship(lazy="raise_on_sql", back_populates="bill")
     items: Mapped[list[BillItem]] = relationship(
         lazy="selectin",
         order_by="BillItem.id",

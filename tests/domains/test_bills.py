@@ -280,3 +280,19 @@ async def test_new_format_of_ekasa_does_not_lose_the_receipt(
     ekasa.receipts[RECEIPT_ID] = {"total": 5}
 
     assert (await services.bills.scan(user.id, code())).status is ScanStatus.UNAVAILABLE
+
+
+async def test_user_and_worker_find_the_receipt_at_the_same_time(
+    services: Services, session_factory: Sessions, user: User, wallet: Wallet, ekasa: FakeEkasa
+) -> None:
+    await services.bills.scan(user.id, code())
+    await make_due(session_factory)
+    ekasa.receipts[RECEIPT_ID] = payload()
+    ekasa.meanwhile = lambda: retry(session_factory)
+    async with session_factory() as session:
+        scan = await Services.from_session(session).bills.scan(user.id, code())
+
+        assert scan.status is ScanStatus.SAVED
+        assert scan.transaction
+        assert scan.transaction.bill
+    assert await balance(services, wallet) == Decimal("99.39")
