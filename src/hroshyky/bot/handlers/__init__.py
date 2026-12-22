@@ -3,17 +3,20 @@ from aiogram import Router
 from hroshyky.bot.filters import IsRegistered
 from hroshyky.bot.handlers import (
     categories,
+    entry,
     fallback,
     invitations,
     language,
     registration,
     start,
+    transactions,
+    transfers,
     wallets,
 )
 
 
 def create_router() -> Router:
-    """Order matters: menu buttons come before dialogs, so they always leave a dialog."""
+    """Order matters: the fallback answers whatever the others did not."""
     registered = Router(name="registered")
     registered.message.filter(IsRegistered())
     registered.callback_query.filter(IsRegistered())
@@ -23,6 +26,9 @@ def create_router() -> Router:
         categories.create_router(),
         wallets.create_router(),
         invitations.create_router(),
+        transactions.create_router(),
+        transfers.create_router(),
+        entry.create_router(),
         fallback.create_router(),
     )
 

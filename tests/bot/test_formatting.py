@@ -1,8 +1,9 @@
+import datetime
 from decimal import Decimal
 
 import pytest
 
-from hroshyky.bot.formatting import format_money, parse_money
+from hroshyky.bot.formatting import format_money, parse_date, parse_money
 from hroshyky.domains.wallets.enums import Currency
 
 
@@ -40,3 +41,24 @@ def test_parse_money(text: str, expected: str) -> None:
 )
 def test_parse_money_refuses_what_it_cannot_be_sure_of(text: str) -> None:
     assert parse_money(text) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("21.12", "2026-12-21"),
+        (" 1.2. ", "2026-02-01"),
+        ("22.12", "2025-12-22"),
+        ("5/3/25", "2025-03-05"),
+        ("22.12.2026", "2026-12-22"),
+    ],
+)
+def test_parse_date(text: str, expected: str) -> None:
+    today = datetime.date(2026, 12, 21)
+
+    assert parse_date(text, today) == datetime.date.fromisoformat(expected)
+
+
+@pytest.mark.parametrize("text", ["", "21", "31.02", "29.02", "21.12.026", "yesterday", "21-12"])
+def test_parse_date_refuses_what_is_not_a_date(text: str) -> None:
+    assert parse_date(text, datetime.date(2026, 12, 21)) is None

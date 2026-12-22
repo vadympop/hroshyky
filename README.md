@@ -2,8 +2,8 @@
 
 Personal expense tracker with receipt scanning. A Telegram bot comes first, a web panel later.
 
-Status: the bot has accounts, invitations, wallets in EUR and UAH, and default categories, in
-Ukrainian and English. Entering expenses is the next step.
+Status: the bot records expenses, income and transfers in EUR and UAH wallets, in Ukrainian and
+English. People join by invitation. Reading receipts by their QR code is the next step.
 
 ## Run it
 
@@ -49,6 +49,20 @@ account that already exists. Every link works once and expires after 7 days.
 The owner invites other people with the ✉️ Invitations button in the bot, sees there who joined, and
 can cancel a link nobody has used yet.
 
+### Entering expenses
+
+Send one line to the bot: an amount, what it was for and, if you like, the wallet.
+
+| Message | What it saves |
+| --- | --- |
+| `12.5 lunch` | 12,50 from the wallet used last |
+| `12.5 lunch cash` | 12,50 from the only cash wallet, or from a wallet called "cash" |
+| `600 грн lunch` | 600 from the hryvnia wallet used last |
+
+The bot asks for a category the first time, and uses it again for the same note. The buttons under a
+record change the amount, category, wallet, date or note, split an expense between wallets, or delete
+the record. Income, transfers and the history are in the menu; ⚖️ in a wallet corrects its balance.
+
 ## Layout
 
 | Path | What it is |
@@ -56,18 +70,19 @@ can cancel a link nobody has used yet.
 | `src/hroshyky/bot` | Telegram bot (aiogram, webhook or long polling) |
 | `src/hroshyky/api` | HTTP API (FastAPI), only `/health` for now |
 | `src/hroshyky/worker` | Background jobs: receipt lookups and exchange rates will go here |
-| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories |
+| `src/hroshyky/domains` | Business rules and tables, one package each: users, invitations, wallets, categories, transactions |
 | `src/hroshyky/core` | Settings, logging and database access |
 | `migrations` | Alembic migrations |
 
 ## Develop
 
-You need [uv](https://docs.astral.sh/uv/). The tests need a PostgreSQL 18 server and create their own
-`hroshyky_test` database on it, so your development data is safe.
+You need [uv](https://docs.astral.sh/uv/). The tests need PostgreSQL 18 and Redis. They create their
+own `hroshyky_test` database, so your development data is safe.
 
 ```sh
 docker run -d --name hroshyky-dev-db -p 127.0.0.1:5432:5432 \
   -e POSTGRES_USER=hroshyky -e POSTGRES_PASSWORD=dev postgres:18
+docker run -d --name hroshyky-dev-redis -p 127.0.0.1:6379:6379 redis:8
 export DB_PASSWORD=dev
 
 uv sync
@@ -77,7 +92,8 @@ uv run ruff check && uv run ruff format --check && uv run mypy
 ```
 
 Start one service without Docker with `uv run python -m hroshyky.api` (or `worker`, `bot`). The bot
-also needs `BOT_TOKEN` and `BOT_MODE=polling`.
+also needs Redis, `BOT_TOKEN` and `BOT_MODE=polling`. `REDIS_URL` changes the default address,
+`redis://localhost:6379/0`.
 
 After changing models, create a migration with
 `uv run alembic revision --autogenerate -m "add wallets"` and read it before committing.

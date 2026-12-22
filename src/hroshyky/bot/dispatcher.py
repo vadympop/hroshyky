@@ -2,6 +2,7 @@ import logging
 
 from aiogram import Bot, Dispatcher
 from aiogram.exceptions import TelegramAPIError
+from aiogram.fsm.storage.base import BaseStorage
 from aiogram.fsm.storage.memory import SimpleEventIsolation
 from aiogram.types import BotCommand
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -14,10 +15,12 @@ from hroshyky.bot.texts import EN, UK, Texts
 logger = logging.getLogger(__name__)
 
 
-def create_dispatcher(session_factory: async_sessionmaker[AsyncSession]) -> Dispatcher:
-    # Dialogs live in memory: a restart forgets a half-finished one, never saved data.
+def create_dispatcher(
+    session_factory: async_sessionmaker[AsyncSession], storage: BaseStorage
+) -> Dispatcher:
+    """`storage` keeps unfinished dialogs."""
     # The isolation handles one update per user at a time, so a double tap cannot act twice.
-    dispatcher = Dispatcher(events_isolation=SimpleEventIsolation())
+    dispatcher = Dispatcher(storage=storage, events_isolation=SimpleEventIsolation())
     dispatcher.update.outer_middleware(ContextMiddleware(session_factory))
     dispatcher.message.middleware(ErrorsMiddleware())
     dispatcher.callback_query.middleware(ErrorsMiddleware())

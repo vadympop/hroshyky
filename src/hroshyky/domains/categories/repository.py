@@ -9,6 +9,12 @@ class CategoriesRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
+    async def get(self, user_id: int, category_id: int) -> Category | None:
+        category: Category | None = await self._session.scalar(
+            select(Category).where(Category.user_id == user_id, Category.id == category_id)
+        )
+        return category
+
     async def list_for_user(self, user_id: int) -> list[Category]:
         result = await self._session.scalars(
             select(Category).where(Category.user_id == user_id).order_by(Category.id)

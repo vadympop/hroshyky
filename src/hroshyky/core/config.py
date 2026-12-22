@@ -42,6 +42,8 @@ class BotSettings(Settings):
 
     bot_token: SecretStr = Field(min_length=1)
 
+    redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+
     bot_mode: Literal["webhook", "polling"] = "webhook"
     # The public address of the bot. Its path must reach the bot unchanged.
     webhook_url: str = ""

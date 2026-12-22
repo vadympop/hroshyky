@@ -6,16 +6,19 @@ from aiogram.filters import Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
+from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from hroshyky.bot.filters import MenuButton
+from hroshyky.bot.filters import Answer, MenuButton
 from hroshyky.bot.formatting import parse_money, wallet_details
 from hroshyky.bot.handlers.common import show
 from hroshyky.bot.keyboards import wallets as keyboards
+from hroshyky.bot.keyboards.common import with_cancel
 from hroshyky.bot.keyboards.wallets import OpenScreen, WalletAction, WalletButton, WalletsScreen
 from hroshyky.bot.texts import Texts
 from hroshyky.domains.services import Services
 from hroshyky.domains.users.models import User
 from hroshyky.domains.wallets.enums import Currency, WalletType
+from hroshyky.domains.wallets.models import Wallet
 
 
 class NewWallet(StatesGroup):
@@ -23,6 +26,10 @@ class NewWallet(StatesGroup):
     type = State()
     currency = State()
     opening_balance = State()
+
+
+class SetBalance(StatesGroup):
+    balance = State()
 
 
 def create_router() -> Router:
@@ -33,20 +40,21 @@ def create_router() -> Router:
     message.register(show_active, MenuButton("menu_wallets"))
     callback.register(show_active, OpenScreen.filter(F.screen == WalletsScreen.ACTIVE))
     callback.register(show_archived, OpenScreen.filter(F.screen == WalletsScreen.ARCHIVED))
-    callback.register(cancel, OpenScreen.filter(F.screen == WalletsScreen.CANCEL))
 
     callback.register(show_wallet, WalletButton.filter(F.action == WalletAction.VIEW))
     callback.register(archive, WalletButton.filter(F.action == WalletAction.ARCHIVE))
     callback.register(restore, WalletButton.filter(F.action == WalletAction.RESTORE))
 
+    callback.register(ask_balance, WalletButton.filter(F.action == WalletAction.SET_BALANCE))
+    message.register(set_balance, StateFilter(SetBalance.balance), Answer())
+
     callback.register(start_adding, OpenScreen.filter(F.screen == WalletsScreen.ADD))
-    # A mistyped command must not become a name.
-    message.register(set_name, StateFilter(NewWallet.name), F.text, ~F.text.startswith("/"))
+    message.register(set_name, StateFilter(NewWallet.name), Answer())
     callback.register(set_type, StateFilter(NewWallet.type), keyboards.TypeChoice.filter())
     callback.register(
         set_currency, StateFilter(NewWallet.currency), keyboards.CurrencyChoice.filter()
     )
-    message.register(set_opening_balance, StateFilter(NewWallet.opening_balance), F.text)
+    message.register(set_opening_balance, StateFilter(NewWallet.opening_balance), Answer())
     callback.register(
         set_zero_balance, StateFilter(NewWallet.opening_balance), keyboards.ZeroBalance.filter()
     )
@@ -62,19 +70,17 @@ async def show_active(
     await show(
         event,
         t.wallets if wallets else t.no_wallets,
-        keyboards.active_wallets(wallets, len(archived), t),
+        keyboards.active_wallets(
+            wallets, await services.wallets.balances(user.id), len(archived), t
+        ),
     )
 
 
 async def show_archived(callback: CallbackQuery, services: Services, user: User, t: Texts) -> None:
     wallets = await services.wallets.list_archived(user.id)
     text = t.archived_title if wallets else t.no_archived
-    await show(callback, text, keyboards.archived_wallets(wallets, t))
-
-
-async def cancel(callback: CallbackQuery, state: FSMContext, t: Texts) -> None:
-    await state.clear()
-    await show(callback, t.cancelled)
+    balances = await services.wallets.balances(user.id)
+    await show(callback, text, keyboards.archived_wallets(wallets, balances, t))
 
 
 async def show_wallet(
@@ -85,7 +91,7 @@ async def show_wallet(
     t: Texts,
 ) -> None:
     wallet = await services.wallets.get(user.id, callback_data.wallet_id)
-    await show(callback, wallet_details(wallet, t), keyboards.wallet(wallet, t))
+    await show_details(callback, wallet, services, t)
 
 
 async def archive(
@@ -96,7 +102,7 @@ async def archive(
     t: Texts,
 ) -> None:
     wallet = await services.wallets.archive(user.id, callback_data.wallet_id)
-    await show(callback, wallet_details(wallet, t), keyboards.wallet(wallet, t))
+    await show_details(callback, wallet, services, t)
 
 
 async def restore(
@@ -107,7 +113,37 @@ async def restore(
     t: Texts,
 ) -> None:
     wallet = await services.wallets.restore(user.id, callback_data.wallet_id)
-    await show(callback, wallet_details(wallet, t), keyboards.wallet(wallet, t))
+    await show_details(callback, wallet, services, t)
+
+
+async def ask_balance(
+    callback: CallbackQuery,
+    callback_data: WalletButton,
+    state: FSMContext,
+    services: Services,
+    user: User,
+    t: Texts,
+) -> None:
+    wallet = await services.wallets.get(user.id, callback_data.wallet_id)
+    await state.set_state(SetBalance.balance)
+    await state.set_data({"wallet_id": wallet.id})
+    question = t.ask_balance.format(wallet=wallet.name)
+    await show(callback, question, with_cancel(InlineKeyboardBuilder(), t))
+
+
+async def set_balance(
+    message: Message, state: FSMContext, services: Services, user: User, t: Texts
+) -> None:
+    balance = parse_money(message.text or "")
+    if balance is None:
+        await message.answer(t.bad_amount)
+        return
+    wallet_id = (await state.get_data())["wallet_id"]
+    adjustment = await services.transactions.adjust_balance(user.id, wallet_id, balance)
+    await state.clear()
+    wallet = await services.wallets.get(user.id, wallet_id)
+    title = t.balance_changed if adjustment else t.balance_was_right
+    await show_details(message, wallet, services, t, title)
 
 
 async def start_adding(callback: CallbackQuery, state: FSMContext, t: Texts) -> None:
@@ -175,6 +211,12 @@ async def create_wallet(
         currency=Currency(data["currency"]),
         opening_balance=opening_balance,
     )
-    await show(
-        event, f"{t.wallet_created}\n\n{wallet_details(wallet, t)}", keyboards.wallet(wallet, t)
-    )
+    await show_details(event, wallet, services, t, t.wallet_created)
+
+
+async def show_details(
+    event: Message | CallbackQuery, wallet: Wallet, services: Services, t: Texts, title: str = ""
+) -> None:
+    balances = await services.wallets.balances(wallet.user_id)
+    details = wallet_details(wallet, balances[wallet.id], t)
+    await show(event, f"{title}\n\n{details}".lstrip(), keyboards.wallet(wallet, t))

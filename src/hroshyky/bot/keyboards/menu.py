@@ -21,6 +21,8 @@ def main_menu(user: User, t: Texts) -> ReplyKeyboardMarkup:
         last_row.insert(0, KeyboardButton(text=t.menu_invitations))
     return ReplyKeyboardMarkup(
         keyboard=[
+            [KeyboardButton(text=t.menu_expense), KeyboardButton(text=t.menu_income)],
+            [KeyboardButton(text=t.menu_transfer), KeyboardButton(text=t.menu_history)],
             [KeyboardButton(text=t.menu_wallets), KeyboardButton(text=t.menu_categories)],
             last_row,
         ],

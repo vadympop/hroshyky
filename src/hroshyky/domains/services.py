@@ -8,6 +8,8 @@ from hroshyky.domains.categories.repository import CategoriesRepository
 from hroshyky.domains.categories.service import CategoriesService
 from hroshyky.domains.invitations.repository import InvitationsRepository
 from hroshyky.domains.invitations.service import InvitationsService
+from hroshyky.domains.transactions.repository import TransactionsRepository
+from hroshyky.domains.transactions.service import TransactionsService
 from hroshyky.domains.users.repository import UsersRepository
 from hroshyky.domains.users.service import UsersService
 from hroshyky.domains.wallets.repository import WalletsRepository
@@ -22,15 +24,20 @@ class Services:
     categories: CategoriesService
     wallets: WalletsService
     invitations: InvitationsService
+    transactions: TransactionsService
 
     @classmethod
     def from_session(cls, session: AsyncSession) -> Services:
         uow = UoW(session)
         categories = CategoriesRepository(session)
         invitations = InvitationsRepository(session)
+        wallets = WalletsRepository(session)
         return cls(
             users=UsersService(UsersRepository(session), categories, invitations, uow),
             categories=CategoriesService(categories),
-            wallets=WalletsService(WalletsRepository(session), uow),
+            wallets=WalletsService(wallets, uow),
             invitations=InvitationsService(invitations, uow),
+            transactions=TransactionsService(
+                TransactionsRepository(session), wallets, categories, uow
+            ),
         )

@@ -9,6 +9,7 @@ from aiogram import Bot, Dispatcher
 from aiohttp import web
 
 from hroshyky.bot.dispatcher import create_dispatcher
+from hroshyky.bot.storage import create_storage
 from hroshyky.bot.webhook import create_webhook_app
 from hroshyky.core.config import BotSettings
 from hroshyky.core.database.engine import create_engine, create_session_factory
@@ -41,13 +42,15 @@ async def main() -> None:
 
     engine = create_engine(settings)
     bot = Bot(settings.bot_token.get_secret_value())
-    dispatcher = create_dispatcher(create_session_factory(engine))
+    storage = create_storage(settings.redis_url.get_secret_value())
+    dispatcher = create_dispatcher(create_session_factory(engine), storage)
     try:
         if settings.bot_mode == "webhook":
             await run_webhook(bot, dispatcher, settings)
         else:
             await run_polling(bot, dispatcher)
     finally:
+        await storage.close()
         await bot.session.close()
         await engine.dispose()
 
