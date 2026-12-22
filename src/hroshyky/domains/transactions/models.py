@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import CheckConstraint, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from hroshyky.core.database.base_model import BigInt, Money, UserOwned
+from hroshyky.core.database.base_model import BigInt, Money, Rate, UserOwned
 from hroshyky.domains.categories.models import Category
 from hroshyky.domains.transactions.consts import NOTE_MAX_LENGTH
 from hroshyky.domains.transactions.enums import TransactionType
@@ -62,6 +62,7 @@ class TransactionEntry(UserOwned):
     __tablename__ = "transaction_entries"
     __table_args__ = (
         CheckConstraint("amount <> 0", name="amount_not_zero"),
+        CheckConstraint("eur_rate > 0", name="eur_rate_positive"),
         # For balances.
         Index("ix_transaction_entries_user_id_wallet_id", "user_id", "wallet_id"),
     )
@@ -71,5 +72,15 @@ class TransactionEntry(UserOwned):
     )
     wallet_id: Mapped[BigInt] = mapped_column(ForeignKey("wallets.id"))
     amount: Mapped[Money]
+    # How much of the wallet's currency one euro was that day. It is copied here, so the value of
+    # an old entry never changes. Empty for euros, and until the worker has filled it in.
+    eur_rate: Mapped[Rate | None]
 
     wallet: Mapped[Wallet] = relationship(lazy="selectin")
+
+    @property
+    def euros(self) -> Decimal | None:
+        """The amount in euros, not rounded, or `None` while the rate is not known."""
+        if self.wallet.currency is Currency.EUR:
+            return self.amount
+        return self.amount / self.eur_rate if self.eur_rate else None
