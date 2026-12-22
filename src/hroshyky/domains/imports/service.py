@@ -151,7 +151,15 @@ def _transaction(
         date=record.date,
         note=note[:NOTE_MAX_LENGTH],
         category=categories.get(category) if category else None,
-        entries=[TransactionEntry(user_id=user_id, wallet=wallet, amount=-amount)],
+        entries=[
+            TransactionEntry(
+                user_id=user_id,
+                wallet=wallet,
+                amount=-amount,
+                # So that the expense is worth as many euros as the file says.
+                eur_rate=None if wallet.currency is Currency.EUR else amount / record.amount,
+            )
+        ],
         bill=_bill(user_id, record, category, categories) if isinstance(record, Purchase) else None,
     )
 

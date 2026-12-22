@@ -83,6 +83,10 @@ async def test_other_expenses_have_no_bill(services: Services, user: User, book:
     assert (lunch.bill, lunch.date) == (None, datetime.date(2025, 3, 7))
     # The amount in hryvnias that the file gives, not one converted from euros.
     assert (lunch.entries[0].wallet, lunch.total) == (hryvnias, Decimal(450))
+    # And worth as many euros as the file says, whatever the official rate was.
+    euros = lunch.entries[0].euros
+    assert euros
+    assert round(euros, 2) == Decimal("-10.00")
 
 
 async def test_balances_stay(services: Services, user: User, book: Workbook) -> None:
